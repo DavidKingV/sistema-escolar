@@ -30,7 +30,7 @@ class LoginController
         );
     }
 
-    public function login(string $user, string $password): array
+    public function login(?string $user, ?string $password): array
     {
         if ($error = Validation::string($user)) {
             return $error;

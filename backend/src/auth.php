@@ -158,6 +158,19 @@ class auth
                 }
                 $stmt->close();
             }
+        } elseif ($authSource === 'local' && self::columnExists($connection, 'login_users', 'type')) {
+            // Instalaciones sin user_roles guardan el administrador en la cuenta local.
+            $stmt = $connection->prepare('SELECT type FROM login_users WHERE id = ? AND estado = 1 LIMIT 1');
+            $stmt->bind_param('s', $userIdentifier);
+            $stmt->execute();
+            $account = $stmt->get_result()->fetch_assoc();
+            $stmt->close();
+
+            if (strtoupper(trim($account['type'] ?? '')) === 'ADMIN') {
+                $profile['role'] = 'admin';
+                $profile['roleName'] = 'Administrador';
+                $profile['isAdmin'] = true;
+            }
         }
 
         // Obtener detalles del rol desde la tabla roles en caso de contar con un role_id

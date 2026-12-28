@@ -11,13 +11,16 @@
     <script type="text/javascript">
         Swal.fire({
             icon: "error",
-            title: "Error",
-            text: "No tienes permisos de administrador",
+            title: "Acceso denegado",
+            text: "Tu cuenta no tiene permisos para acceder a este recurso.",
             backdrop: "rgba(37,54,166,10)",
-            showConfirmButton: false,
-            timer: 4000
-        }).then(function() {
-            window.location.href = "index.php?admin=false";
+            confirmButtonText: "Cerrar sesión",
+            allowOutsideClick: false,
+            allowEscapeKey: false
+        }).then(function(result) {
+            if (result.isConfirmed) {
+                window.location.replace(<?= json_encode($_ENV['BASE_URL'] . '/login.php?admin=false', JSON_HEX_TAG) ?>);
+            }
         });
     </script>
 </body>

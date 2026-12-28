@@ -11,16 +11,17 @@ $router = new Router();
 require __DIR__ . '/../backend/routes/web.php';
 require __DIR__ . '/../backend/routes/api.php';
 
-// Obtener URI
-$uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+// Apache entrega SCRIPT_NAME con espacios y REQUEST_URI con %20.
+$uri = rawurldecode(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH));
+$base = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/');
 
-$base = dirname($_SERVER['SCRIPT_NAME']);
-
-if ($base !== '/' && str_starts_with($uri, $base)) {
+if ($base !== '' && ($uri === $base || str_starts_with($uri, $base . '/'))) {
     $uri = substr($uri, strlen($base));
 }
 
-$uri = $uri ?: '/';
+if ($uri === '' || $uri === '/index.php') {
+    $uri = '/';
+}
 
 // Despachar solicitud
 $router->dispatch($_SERVER['REQUEST_METHOD'], $uri);
