@@ -38,6 +38,26 @@ class AdmissionsController
         ]);
     }
 
+    public function approveAdmission(mixed $id = null, mixed $controlNo = null): Response
+    {
+        if ($error = Validation::id($id)) {
+            return Response::json($error, 422);
+        }
+
+        $controlNo = is_scalar($controlNo) ? trim((string) $controlNo) : '';
+
+        if ($controlNo === '' || mb_strlen($controlNo) > 200) {
+            return Response::json([
+                "success" => false,
+                "message" => "El número de control es obligatorio y no puede exceder 200 caracteres."
+            ], 422);
+        }
+
+        $response = $this->admissions->approveAdmission((int) $id, $controlNo);
+
+        return Response::json($response, $response['success'] ? 200 : 502);
+    }
+
     public function deleteAdmission(mixed $id = null): Response
     {
         $user = auth::user();

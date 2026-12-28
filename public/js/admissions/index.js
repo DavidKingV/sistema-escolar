@@ -250,23 +250,17 @@ $("#newAdmissionsTable").on("click", ".approveStudent", function (e) {
     "Sí",
     "No",
     function () {
-      // Puedes ajustar el endpoint si deseas mantenerlo dinámico
-      sendFetch(
-        "https://n8n.aiethereus.com/webhook/admissionNewStudent",
-        "POST",
-        {
-          action: "approveAdmission",
-          id: admissionId,
-          data: rowData, // Enviamos todos los campos como objeto
-        },
-      )
+      sendFetch(`${BASE_URL}/admission/approveAdmission`, "POST", {
+        id: admissionId,
+        controlNo: rowData.controlNo,
+      })
         .then((response) => response.json())
         .then((data) => {
           if (data.success) {
             successAlertAuto("Solicitud aprobada con éxito");
             $("#newAdmissionsTable").DataTable().ajax.reload();
           } else {
-            errorAlert(data.error || "Error al aprobar la solicitud");
+            errorAlert(data.message || "Error al aprobar la solicitud");
           }
         })
         .catch(() => {

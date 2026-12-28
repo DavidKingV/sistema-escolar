@@ -13,6 +13,7 @@ return [
 
     // Admisiones
     '/admission/getAllNewAdmissions' => ['view_students', 'approve_admissions'],
+    '/admission/approveAdmission' => ['approve_admissions'],
     '/admission/deleteAdmission' => ['approve_admissions'],
 
     // Carreras

@@ -6,6 +6,7 @@ $router->get('/', [Vendor\Schoolarsystem\Controllers\LoginController::class, 'in
 
 // Admissions Routes
 $router->get('/admission/getAllNewAdmissions', [Vendor\Schoolarsystem\Controllers\AdmissionsController::class, 'getAllNewAdmissions'], [AuthMiddleware::class]);
+$router->post('/admission/approveAdmission', [Vendor\Schoolarsystem\Controllers\AdmissionsController::class, 'approveAdmission'], [AuthMiddleware::class]);
 $router->post('/admission/deleteAdmission', [Vendor\Schoolarsystem\Controllers\AdmissionsController::class, 'deleteAdmission'], [AuthMiddleware::class]);
 
 // Carreers Routes
