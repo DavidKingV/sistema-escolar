@@ -4,7 +4,7 @@ Aplicación web en PHP con arquitectura MVC propia: alumnos, profesores, grupos,
 
 ## Requisitos
 
-- PHP 8.1 o superior con `mysqli`, `curl`, `mbstring`, `gd`, `fileinfo` y `zlib`
+- PHP 8.2 o superior con `mysqli`, `curl`, `mbstring`, `gd`, `fileinfo` y `zlib`
 - MariaDB 10.2 o superior. MySQL 8 no es compatible: hay consultas que usan `groups` sin comillas, una palabra reservada
 - Apache con `mod_rewrite` y `AllowOverride All`
 - Composer 2

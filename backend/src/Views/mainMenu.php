@@ -1,6 +1,8 @@
 <?php
 require_once(__DIR__ . '/../../vendor/autoload.php');
 
+use DiceBear\Avatar;
+use DiceBear\Style;
 use Vendor\Schoolarsystem\auth;
 use Vendor\Schoolarsystem\DBConnection;
 use Vendor\Schoolarsystem\userData;
@@ -42,7 +44,7 @@ if (!$authSource) {
 
 // Valores por defecto
 $userName = 'Usuario';
-$userPhoto = $_ENV['DEFAULT_PROFILE_PHOTO'];
+$userPhoto = null;
 
 // Validar permisos básicos antes de continuar
 if (!$isAdmin && empty($userRole)) {
@@ -55,7 +57,7 @@ if (!$isAdmin && empty($userRole)) {
 if ($authSource === 'microsoft' && $accessToken) {
     // Caso: Microsoft login
     $userName = MicrosoftActions::getUserName($accessToken);
-    $userPhoto = MicrosoftActions::getProfilePhoto($accessToken) ?? $_ENV['DEFAULT_PROFILE_PHOTO'];
+    $userPhoto = MicrosoftActions::getProfilePhoto($accessToken);
 
 } elseif ($authSource === 'local' && $userId) {
     // Caso: Usuario local
@@ -66,16 +68,12 @@ if ($authSource === 'microsoft' && $accessToken) {
         $userName = $GetCurrentUserData['userName'];
         $userEmail = $GetCurrentUserData['email'];
         $userPhone = $GetCurrentUserData['phone'];
-        $userPhoto = $_ENV['DEFAULT_PROFILE_PHOTO'];
-    } else {
-        $userPhoto = $_ENV['NO_PHOTO'];
-        //echo 'Error al obtener los datos del usuario';
     }
 
 } elseif ($accessToken) {
     // Fallback para usuarios de Microsoft sin fuente definida
     $userName = MicrosoftActions::getUserName($accessToken);
-    $userPhoto = MicrosoftActions::getProfilePhoto($accessToken) ?? $_ENV['DEFAULT_PROFILE_PHOTO'];
+    $userPhoto = MicrosoftActions::getProfilePhoto($accessToken);
 
 } elseif ($userId) {
     $userDataInstance = new userData($connection);
@@ -85,10 +83,6 @@ if ($authSource === 'microsoft' && $accessToken) {
         $userName = $GetCurrentUserData['userName'];
         $userEmail = $GetCurrentUserData['email'];
         $userPhone = $GetCurrentUserData['phone'];
-        $userPhoto = $_ENV['DEFAULT_PROFILE_PHOTO'];
-    } else {
-        $userPhoto = $_ENV['NO_PHOTO'];
-        //echo 'Error al obtener los datos del usuario';
     }
 
 } else {
@@ -96,6 +90,12 @@ if ($authSource === 'microsoft' && $accessToken) {
     http_response_code(403);
     include __DIR__ . '/alerts.php';
     exit();
+}
+
+// Sin foto de perfil se genera un avatar con las iniciales, sin servicios externos.
+if (!$userPhoto) {
+    $avatarStyle = json_decode(file_get_contents(__DIR__ . '/../../vendor/dicebear/styles/src/initials.json'), true);
+    $userPhoto = (new Avatar(new Style($avatarStyle), ['seed' => (string) $userName]))->toDataUri();
 }
 
 $e = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
