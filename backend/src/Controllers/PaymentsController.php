@@ -328,11 +328,6 @@ class PaymentsController
         return $this->payments->verifyTaxData($studentId);
     }
 
-    public function getStudentsPayMount(): array
-    {
-        return $this->payments->getStudentsPayMount();
-    }
-
     public function savePaymentDays(array $data): array
     {
         if ($error = Validation::requiredArray($data)) {
@@ -349,15 +344,6 @@ class PaymentsController
         }
 
         return $this->payments->savePaymentDays($paymentData);
-    }
-
-    public function setStudentPayMount(int $studentId, float $amount): array
-    {
-        if ($error = Validation::id($studentId)) {
-            return $error;
-        }
-
-        return $this->payments->setStudentPayMount($studentId, $amount);
     }
 
     public function verifyMonthlyPayment(int $studentId): array

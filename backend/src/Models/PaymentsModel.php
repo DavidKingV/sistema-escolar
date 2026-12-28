@@ -321,37 +321,6 @@ class PaymentsModel
         );
     }
 
-    public function getStudentsPayMount(): array
-    {
-        return DatabaseHelper::selectAll(
-            $this->connection,
-            "
-                SELECT
-                    s.id,
-                    s.nombre AS name,
-                    spa.monthly_amount AS amount
-                FROM students s
-                LEFT JOIN students_payments_amounts spa
-                    ON s.id = spa.id_student
-                ORDER BY s.id;
-            "
-        );
-    }
-
-    public function setStudentPayMount(int $studentId, float $amount): array
-    {
-        return DatabaseHelper::insert(
-            $this->connection,
-            "
-                INSERT INTO students_payments_amounts (id_student, monthly_amount)
-                VALUES (?, ?)
-                ON DUPLICATE KEY UPDATE monthly_amount = ?;
-            ",
-            "idd",
-            [$studentId, $amount, $amount]
-        );
-    }
-
     public function verifyMonthlyPayment(int $studentId): array
     {
         $payment = DatabaseHelper::selectOne(
