@@ -87,10 +87,10 @@ h1, h2, h3, h4, h5, h6 { letter-spacing: -.01em; }
 /* ---------- Encabezado y lienzo ---------- */
 #header {
   position: sticky; top: 0; z-index: 1020; height: var(--header-height);
-  margin-left: var(--sidebar-width); padding: 0 32px 0 24px;
+  padding: 0 32px 0 calc(var(--sidebar-width) + 24px);
   display: flex; align-items: center; gap: 8px;
   background: var(--ground);
-  transition: margin-left .2s var(--ease);
+  transition: padding-left .2s var(--ease);
 }
 .toggle-btn {
   display: grid; place-items: center; width: 36px; height: 36px; padding: 0;
@@ -100,7 +100,9 @@ h1, h2, h3, h4, h5, h6 { letter-spacing: -.01em; }
 #header .breadcrumb { margin: 0; --bs-breadcrumb-divider-color: var(--muted); --bs-breadcrumb-item-active-color: var(--text); }
 #header .breadcrumb a { color: var(--muted); }
 #header .breadcrumb a:hover { color: var(--text); }
-#content { margin-left: var(--sidebar-width); padding: 12px 32px 56px; transition: margin-left .2s var(--ease); }
+/* El hueco del menú va en padding y no en margin: así, si una extensión del navegador
+   le pone width: 100% a #content, el contenido no se sale de la pantalla. */
+#content { padding: 12px 32px 56px calc(var(--sidebar-width) + 32px); transition: padding-left .2s var(--ease); }
 #content > .container-fluid { padding: 0; max-width: 1440px; }
 
 .page-title { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; margin-bottom: 24px; }
@@ -110,7 +112,8 @@ h1, h2, h3, h4, h5, h6 { letter-spacing: -.01em; }
 
 @media (min-width: 992px) {
   #sidebar.collapsed { width: var(--sidebar-collapsed-width); }
-  #sidebar.collapsed ~ #header, #sidebar.collapsed ~ #content { margin-left: var(--sidebar-collapsed-width); }
+  #sidebar.collapsed ~ #header { padding-left: calc(var(--sidebar-collapsed-width) + 24px); }
+  #sidebar.collapsed ~ #content { padding-left: calc(var(--sidebar-collapsed-width) + 32px); }
   #sidebar.collapsed :is(.sidebar-link-text, .nav-label, .submenu, .sidebar-header div, .who, .dropdown-toggle::after) { display: none; }
   #sidebar.collapsed .dropdown-toggle::after { display: none; }
   #sidebar.collapsed .sidebar-link { justify-content: center; }
@@ -121,7 +124,6 @@ h1, h2, h3, h4, h5, h6 { letter-spacing: -.01em; }
   #sidebar { transform: translateX(-100%); visibility: hidden; width: min(288px, 86vw); transition: transform .25s var(--ease), visibility .25s; }
   #sidebar.open { transform: none; visibility: visible; }
   #sidebar.open ~ .sidebar-backdrop { display: block; position: fixed; inset: 0; z-index: 1025; background: rgb(20 26 38 / .45); }
-  #header, #content { margin-left: 0; }
   #header { padding: 0 16px 0 8px; }
   #content { padding: 8px 16px 40px; }
 }
