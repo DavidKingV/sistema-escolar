@@ -43,6 +43,9 @@ $router->post('/login', [Vendor\Schoolarsystem\Controllers\LoginController::clas
 $router->post('/logout', [Vendor\Schoolarsystem\Controllers\LoginController::class, 'logout']);
 $router->get('/auth/microsoft/login', [Vendor\Schoolarsystem\Controllers\LoginController::class, 'startMicrosoftLogin']);
 $router->get('/auth/microsoft/callback', [Vendor\Schoolarsystem\Controllers\LoginController::class, 'microsoftCallback']);
+// URL de retorno anterior: sigue activa mientras CALLBACK_PATH y Azure la usen
+$router->get('/backend/login/callback', [Vendor\Schoolarsystem\Controllers\LoginController::class, 'microsoftCallback']);
+$router->get('/backend/login/callback.php', [Vendor\Schoolarsystem\Controllers\LoginController::class, 'microsoftCallback']);
 $router->get('/auth/microsoft/reauth', [Vendor\Schoolarsystem\Controllers\LoginController::class, 'startMicrosoftReauthentication'], [AuthMiddleware::class]);
 
 // Payments Routes
