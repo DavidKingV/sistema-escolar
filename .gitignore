@@ -3,3 +3,6 @@ git rm --cached '*/error_log' error_log
 composer.lock
 vendor/
 backend/src/models/calendario-alumnos.json
+
+# Propio de cada servidor (cPanel lo modifica). public/.htaccess sí se versiona.
+/.htaccess
