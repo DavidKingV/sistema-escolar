@@ -401,7 +401,7 @@ CREATE TABLE IF NOT EXISTS `students_payments` (
   `total` decimal(10,2) NOT NULL,
   `comments` text NOT NULL,
   `status` varchar(200) DEFAULT NULL,
-  `registred_by` int(11) DEFAULT NULL,
+  `registred_by` varchar(100) DEFAULT NULL,
   `password` varchar(200) DEFAULT NULL,
   `isDeleted` tinyint(1) DEFAULT 0,
   PRIMARY KEY (`id`),
@@ -572,7 +572,7 @@ ALTER TABLE `students_payments`
 -- El código puede guardar un pago sin registred_by.
 SET @sql = IF(EXISTS (SELECT 1 FROM information_schema.COLUMNS
   WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'students_payments'
-    AND COLUMN_NAME = 'registred_by' AND IS_NULLABLE = 'NO'),
+    AND COLUMN_NAME = 'registred_by' AND (IS_NULLABLE = 'NO' OR DATA_TYPE = 'int')),
   'ALTER TABLE `students_payments` MODIFY COLUMN `registred_by` varchar(100) DEFAULT NULL',
   'DO 0');
 PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;

@@ -95,7 +95,7 @@ class PaymentsModel
         float $extra,
         float $total,
         string $comments,
-        ?int $registeredBy
+        ?string $registeredBy
     ): array {
         $password = $this->passwordsHelper->generateRandomPassword(12);
         $status = $isInvoice ? 'pending' : 'confirmed';
@@ -122,7 +122,7 @@ class PaymentsModel
                     status
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
             ",
-            "isiisssssdddsiss",
+            "isiisssssdddssss",
             [
                 $studentId,
                 $date,
