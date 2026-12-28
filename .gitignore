@@ -1,6 +1,5 @@
 .env
 error_log
-composer.lock
 vendor/
 backend/src/Models/calendario-alumnos.json
 

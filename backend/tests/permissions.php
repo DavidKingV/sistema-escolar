@@ -62,6 +62,7 @@ foreach ($map as $uri => $required) {
 
 $check(AuthMiddleware::allows('/student/getAllStudents', $view), 'view debe ver la lista de alumnos');
 $check(AuthMiddleware::allows('/api/getStudentsHours', $view), 'view debe ver las horas prácticas');
+$check(AuthMiddleware::allows('/student/updateStudent', ['isAdmin' => false, 'permissions' => ['edit']]), 'edit debe poder editar alumnos');
 $check(!AuthMiddleware::allows('/ruta/nueva', $total), 'Una ruta sin declarar debe quedar cerrada');
 
 echo $errors ? implode("\n", $errors) . "\n" : 'OK: ' . count($protected) . " rutas protegidas\n";

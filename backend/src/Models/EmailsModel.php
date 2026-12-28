@@ -15,60 +15,6 @@ class EmailsModel
         $this->mail = new PHPMailer(true);
     }
 
-    public function SendEventEmail(
-        string $eventId,
-        string $eventDateTime,
-        string $eventType,
-        string $email
-    ): array {
-        try {
-            $loader = new FilesystemLoader(__DIR__ . '/../Views'); // Directorio donde están tus plantillas
-            $twig = new Environment($loader);
-
-            $htmlContent = $twig->render('eventDetails.html', [
-                'EVENT_ID' => $eventId,
-                'EVENT_DATE' => $eventDateTime,
-                'EVENT_TYPE' => $eventType,
-            ]);
-
-            //Server settings
-            $this->mail->SMTPDebug = 0;                      // Enable verbose debug output
-            $this->mail->isSMTP();                                            // Send using SMTP
-            $this->mail->Debugoutput = 'html';
-            $this->mail->Host = $_ENV['EMAIL_HOST'];                     // Set the SMTP server to send through
-            $this->mail->SMTPAuth = true;                                   // Enable SMTP authentication
-            $this->mail->Username = $_ENV['EMAIL_USER'];                     // SMTP username
-            $this->mail->Password = $_ENV['EMAIL_PASS'];                               // SMTP password
-            $this->mail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS;         // Implicit TLS, matches port 465
-            $this->mail->Port = $_ENV['EMAIL_PORT'];                                    // TCP port to connect to, use 465 for `PHPMailer::ENCRYPTION_SMTPS` above
-
-            $this->mail->setFrom($_ENV['EMAIL_USER'], 'Clínica UNIF');
-            $this->mail->addAddress($email);     // Add a recipient
-
-            $this->mail->isHTML(true);                                  // Set email format to HTML
-            $this->mail->CharSet = 'UTF-8';
-            $this->mail->Body = $htmlContent;
-
-            if (!$this->mail->send()) {
-                return [
-                    'success' => false,
-                    'message' => 'Error al enviar el mensaje. Error: ' . $this->mail->ErrorInfo,
-                ];
-            }
-
-            return [
-                'success' => true,
-                'message' => 'Correo enviado exitosamente.',
-            ];
-
-        } catch (Exception $e) {
-            return [
-                'success' => false,
-                'message' => 'Message could not be sent. Mailer Error: ' . $this->mail->ErrorInfo
-            ];
-        }
-    }
-
     public function SendPaymentEmail(
         int $paymentId,
         array $paymentData,

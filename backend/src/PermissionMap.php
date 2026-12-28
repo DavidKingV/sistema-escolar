@@ -5,7 +5,7 @@ return [
         'list_students',
         'view_calendar',
     ],
-    'editor' => [
+    'edit' => [
         'view_students',
         'list_students',
         'edit_students',

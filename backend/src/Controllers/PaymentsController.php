@@ -9,8 +9,6 @@ use Vendor\Schoolarsystem\Core\View;
 use Vendor\Schoolarsystem\Models\PaymentsModel;
 use Vendor\Schoolarsystem\Models\StudentsModel;
 use Vendor\Schoolarsystem\Models\EmailsModel;
-use Facturapi\Facturapi;
-use Facturapi\Exceptions\Facturapi_Exception;
 
 class PaymentsController
 {
@@ -328,73 +326,6 @@ class PaymentsController
         }
 
         return $this->payments->verifyTaxData($studentId);
-    }
-
-    public function getFacturApiData(string $clientId): array|object
-    {
-        if ($error = Validation::string($clientId)) {
-            return $error;
-        }
-
-        try {
-            $facturapi = new Facturapi($_ENV['FACTURAPI_KEY']);
-            $response = $facturapi->Customers->retrieve($clientId);
-        } catch (Facturapi_Exception $e) {
-            $response = array("success" => false, "message" => $e->getMessage());
-        }
-        return $response;
-    }
-
-    public function addFactuarapi(
-        string $clientId,
-        int $taxSystem,
-        array $invoiceData
-    ): array {
-        $use = " ";
-        $validTaxSystems = [605, 606, 608, 611, 612, 614, 607, 615, 625];
-        $generalTaxSystems = [601, 603, 620, 621, 622, 623, 624, 626];
-        $extraTaxSystems = [610, 616];
-
-        if (in_array($taxSystem, $validTaxSystems, true)) {
-            $use = "D10";
-        } elseif (in_array($taxSystem, $extraTaxSystems, true)) {
-            $use = "S01";
-        } elseif (in_array($taxSystem, $generalTaxSystems, true)) {
-            $use = "G03";
-        }
-
-        try {
-            $facturapi = new Facturapi($_ENV['FACTURAPI_KEY']);
-            $invoice = $facturapi->Invoices->create([
-                "customer" => $clientId,
-                "items" => [
-                    [
-                        "quantity" => "1",
-                        "product" => [
-                            "description" => $invoiceData['paymentConcept'],
-                            "product_key" => "86121800",
-                            "price" => $invoiceData['paymentTotal'],
-                            "unit_key" => "E48",
-                            "unit_name" => "Servicio",
-                            "taxes" => [
-                                [
-                                    "rate" => 0.16,
-                                    "type" => "IVA",
-                                    "factor" => "Exento"
-                                ]
-                            ]
-                        ]
-                    ]
-                ],
-                "payment_form" => $invoiceData['paymentMethod'],
-                "use" => $use,
-            ]);
-            $response = array("success" => true, "message" => "Factura generada exitosamente", "id" => $invoice->id);
-        } catch (Facturapi_Exception $e) {
-            $response = array("success" => false, "message" => $e->getMessage());
-        } finally {
-            return $response;
-        }
     }
 
     public function getStudentsPayMount(): array

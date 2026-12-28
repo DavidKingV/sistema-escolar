@@ -49,7 +49,7 @@ class LoginController
         }
 
         // Configuración
-        $lifeTime = $_ENV['LIFE_TME'] ?? 3600;
+        $lifeTime = $_ENV['LIFE_TIME'] ?? 3600;
         $secretKey = $_ENV['KEY'];
 
         // Crear sesión
