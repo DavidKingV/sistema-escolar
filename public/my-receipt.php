@@ -1,6 +1,7 @@
 <?php
 require __DIR__ . '/../backend/vendor/autoload.php';
 
+use Vendor\Schoolarsystem\Core\View;
 use Vendor\Schoolarsystem\DBConnection;
 use Vendor\Schoolarsystem\Models\PaymentsModel;
 use Vendor\Schoolarsystem\Helpers\NumbersToLetters;
@@ -28,7 +29,30 @@ if (!$receiptId) {
   die("ID de recibo inválido");
 }
 
+header('Cache-Control: no-store');
+header('Referrer-Policy: no-referrer');
+
 $result = $payments->getReceiptDetailsData($receiptId);
+
+// Los enlaces nuevos llevan token; los de correos anteriores piden la contraseña del recibo.
+$token = filter_input(INPUT_GET, 'token') ?: '';
+
+$authorized = hash_equals(PaymentsModel::receiptToken($receiptId), $token);
+
+$typedPassword = trim(filter_input(INPUT_POST, 'password') ?: '');
+
+if (!$authorized && $typedPassword !== '') {
+  $receiptPassword = (string) ($result['data'][0]['password'] ?? '');
+  $authorized = $receiptPassword !== '' && hash_equals($receiptPassword, $typedPassword);
+}
+
+if (!$authorized) {
+  http_response_code(403);
+  exit(View::render(__DIR__ . '/../backend/src/Views/receiptAccess.php', [
+    'receiptId' => $receiptId,
+    'error' => $typedPassword !== '',
+  ]));
+}
 
 if (!$result['success']) {
   die("No se encontraron datos para el recibo.");
@@ -77,7 +101,7 @@ $pdf = '<!DOCTYPE html>
       </div>
       <div id="project">
         <div><span>NO. RECIBO: </span> ' . htmlspecialchars($receiptId, ENT_QUOTES, 'UTF-8') . '</div>
-        <div><span>PACIENTE: </span> ' . $headerData['student_name'] . '</div>
+        <div><span>ALUMNO: </span> ' . $headerData['student_name'] . '</div>
         <div><span>FECHA DE CREACIÓN: </span> ' . $formattedDate . '</div>
         <div><span>FECHA DE IMPRESIÓN: </span> ' . date("d-m-Y") . '</div>
         <div><span>MÉTODO DE PAGO: </span> ' . $paymentMethodLabel . '/' . $paymentInvoiceLabel . '</div>
@@ -161,7 +185,13 @@ $mpdf->SetWatermarkText($watermark);
 $mpdf->showWatermarkText = true;
 }*/
 
-$mpdf->SetProtection(['print', 'copy'], $headerData['password'], 'Sistemas123@');
+// Sin RECEIPT_ADMIN_PASSWORD, mPDF genera una contraseña de administrador al azar.
+$mpdf->SetProtection(
+  ['print', 'copy'],
+  (string) $headerData['password'],
+  ($_ENV['RECEIPT_ADMIN_PASSWORD'] ?? '') ?: null,
+  128
+);
 $css = file_get_contents("assets/css/receiptPdf.css");
 $mpdf->writeHtml($css, 1);
 $mpdf->writeHtml($pdf);

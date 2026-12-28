@@ -183,7 +183,7 @@ const GetSubjectsNames = async (carrerId) => {
   };
 
   try {
-    const subjects = await GetSubjectSelect();
+    const { data: subjects } = await GetSubjectSelect();
 
     if (!subjects || subjects.length === 0) {
       console.log("No se encontraron materias para la carrera seleccionada");

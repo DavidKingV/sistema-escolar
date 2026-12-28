@@ -281,5 +281,4 @@
 
 <!-- Custom JS -->
 <script type="module" src="../js/admissions/index.js"></script>
-<!--<script type="module" src="public/js/students.js"></script>-->
 <script type="module" src="../js/utils/sessions.js"></script>

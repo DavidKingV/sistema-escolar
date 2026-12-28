@@ -18,11 +18,11 @@ class Request
 
     private array $files;
 
-    public function __construct()
+    public function __construct(?string $uri = null)
     {
         $this->method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
-        $this->uri = parse_url(
+        $this->uri = $uri ?? parse_url(
             $_SERVER['REQUEST_URI'],
             PHP_URL_PATH
         );

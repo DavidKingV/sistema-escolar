@@ -6,6 +6,7 @@ use Vendor\Schoolarsystem\auth;
 use Vendor\Schoolarsystem\Core\Middleware;
 use Vendor\Schoolarsystem\Core\Request;
 use Vendor\Schoolarsystem\Core\Response;
+use Vendor\Schoolarsystem\PermissionHelper;
 
 class AuthMiddleware implements Middleware
 {
@@ -22,6 +23,29 @@ class AuthMiddleware implements Middleware
 
         }
 
+        if (!self::allows($request->uri(), $verify)) {
+
+            return Response::json([
+                "success" => false,
+                "message" => "No cuenta con permisos para realizar esta acción."
+            ], 403);
+
+        }
+
         return null;
+    }
+
+    public static function allows(string $uri, array $user): bool
+    {
+        $isAdmin = $user['isAdmin'] ?? false;
+        $required = (require __DIR__ . '/../../../routes/permissions.php')[$uri] ?? null;
+
+        // Ruta sin declarar: solo administradores.
+        if ($required === null) {
+            return $isAdmin;
+        }
+
+        return $required === []
+            || PermissionHelper::canAccess($required, $user['permissions'] ?? [], $isAdmin);
     }
 }

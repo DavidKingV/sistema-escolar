@@ -688,14 +688,17 @@ export const GetChildSubjectsNames = async (idSubject) => {
   };
 
   try {
-    const childSubjects = await GetChildSubjectSelect();
+    // Quitar las submaterias de la materia anterior
+    let $select = $(".subjectChildName");
+    $select.html('<option value="0">Selecciona una submateria</option>');
+
+    const { data: childSubjects } = await GetChildSubjectSelect();
 
     if (!childSubjects || childSubjects.length === 0) {
       console.log("No se encontraron materias para la carrera seleccionada");
       return;
     }
 
-    let $select = $(".subjectChildName");
     $.each(childSubjects, function (index, childSubject) {
       if (childSubject.success !== false) {
         let $option = $("<option>", {
@@ -1041,7 +1044,7 @@ const GetGroupsNames = async () => {
   };
 
   try {
-    const groups = await GetGroupSelect();
+    const { data: groups } = await GetGroupSelect();
 
     if (!groups || groups.length === 0) {
       console.log("No se encontraron materias para la carrera seleccionada");

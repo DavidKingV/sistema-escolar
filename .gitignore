@@ -1,5 +1,7 @@
 .env
-git rm --cached '*/error_log' error_log
-composer.lock
+error_log
 vendor/
-backend/src/models/calendario-alumnos.json
+backend/src/Models/calendario-alumnos.json
+
+# Propio de cada servidor (cPanel lo modifica). public/.htaccess sí se versiona.
+/.htaccess

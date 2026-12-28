@@ -6,6 +6,7 @@ $router->get('/', [Vendor\Schoolarsystem\Controllers\LoginController::class, 'in
 
 // Admissions Routes
 $router->get('/admission/getAllNewAdmissions', [Vendor\Schoolarsystem\Controllers\AdmissionsController::class, 'getAllNewAdmissions'], [AuthMiddleware::class]);
+$router->post('/admission/approveAdmission', [Vendor\Schoolarsystem\Controllers\AdmissionsController::class, 'approveAdmission'], [AuthMiddleware::class]);
 $router->post('/admission/deleteAdmission', [Vendor\Schoolarsystem\Controllers\AdmissionsController::class, 'deleteAdmission'], [AuthMiddleware::class]);
 
 // Carreers Routes
@@ -49,8 +50,6 @@ $router->post('/payment/deletePaymentById', [Vendor\Schoolarsystem\Controllers\P
 $router->post('/payment/cancelPaymentById', [Vendor\Schoolarsystem\Controllers\PaymentsController::class, 'cancelPaymentById'], [AuthMiddleware::class]);
 $router->post('/payment/verifyPassword', [Vendor\Schoolarsystem\Controllers\PaymentsController::class, 'verifyPassword'], [AuthMiddleware::class]);
 $router->get('/payment/verifyTaxData', [Vendor\Schoolarsystem\Controllers\PaymentsController::class, 'verifyTaxData'], [AuthMiddleware::class]);
-$router->post('/payment/getStudentsPayMount', [Vendor\Schoolarsystem\Controllers\PaymentsController::class, 'getStudentsPayMount'], [AuthMiddleware::class]);
-$router->post('/payment/setStudentPayMount', [Vendor\Schoolarsystem\Controllers\PaymentsController::class, 'setStudentPayMount'], [AuthMiddleware::class]);
 $router->post('/payment/savePaymentDays', [Vendor\Schoolarsystem\Controllers\PaymentsController::class, 'savePaymentDays'], [AuthMiddleware::class]);
 $router->post('/payment/verifyMonthlyPayment', [Vendor\Schoolarsystem\Controllers\PaymentsController::class, 'verifyMonthlyPayment'], [AuthMiddleware::class]);
 $router->post('/payment/checkIfPaymentMade', [Vendor\Schoolarsystem\Controllers\PaymentsController::class, 'checkIfPaymentMade'], [AuthMiddleware::class]);
