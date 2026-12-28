@@ -47,7 +47,7 @@ class Router
 
         $route = $this->routes[$httpMethod][$uri];
 
-        $request = new Request();
+        $request = new Request($uri);
 
         foreach ($route['middleware'] as $middleware) {
 
