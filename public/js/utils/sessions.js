@@ -30,7 +30,7 @@ $("#endSession").click(function (e) {
                 redirectUri;
             } else {
               window.location.href =
-                data.redirect || "/public/login.php?sesion=close";
+                data.redirect || `${BASE_URL}/login.php?sesion=close`;
             }
           } else {
             errorAlert(data.message);

@@ -36,6 +36,8 @@ $router->post('/group/modal/groupDuplicates', [Vendor\Schoolarsystem\Controllers
 // Login Routes
 $router->post('/login', [Vendor\Schoolarsystem\Controllers\LoginController::class, 'login']);
 $router->post('/logout', [Vendor\Schoolarsystem\Controllers\LoginController::class, 'logout']);
+$router->get('/auth/microsoft/login', [Vendor\Schoolarsystem\Controllers\LoginController::class, 'startMicrosoftLogin']);
+$router->get('/auth/microsoft/callback', [Vendor\Schoolarsystem\Controllers\LoginController::class, 'microsoftCallback']);
 $router->get('/auth/microsoft/reauth', [Vendor\Schoolarsystem\Controllers\LoginController::class, 'startMicrosoftReauthentication'], [AuthMiddleware::class]);
 
 // Payments Routes

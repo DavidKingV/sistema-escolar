@@ -34,7 +34,7 @@ function login(data) {
 
 $("#openInNewWindow").on("click", function (event) {
   event.preventDefault();
-  window.location.href = "../backend/login/MicrosoftLogin.php";
+  window.location.href = `${BASE_URL}/auth/microsoft/login`;
 });
 
 window.addEventListener(

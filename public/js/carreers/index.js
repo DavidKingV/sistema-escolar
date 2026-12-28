@@ -37,7 +37,7 @@ $(function () {
   let currentPath = window.location.pathname;
 
   if (currentPath.endsWith("/carreras/altas.php")) {
-    $.getJSON("../../backend/areas.json", function (carreras) {
+    $.getJSON(`${BASE_URL}/assets/data/areas.json`, function (carreras) {
       let $select = $("#careerName");
       $.each(carreras, function (area, subareas) {
         let $mainOptgroup = $("<optgroup>", { label: area.replace(/_/g, " ") });
@@ -296,7 +296,7 @@ const GetCarreerData = async (carreerId) => {
 
     // Función para cargar el JSON de carreras
     const loadCarreers = async () => {
-      const response = await $.getJSON("../backend/areas.json");
+      const response = await $.getJSON(`${BASE_URL}/assets/data/areas.json`);
       return response;
     };
 

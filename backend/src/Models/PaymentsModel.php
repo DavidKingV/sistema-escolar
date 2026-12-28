@@ -507,7 +507,7 @@ class PaymentsModel
         $emailResponse = $this->emailModel->SendPaymentEmail(
             $paymentData["id"],
             $paymentData,
-            "https://controlescolar.esmefis.edu.mx/my-receipt.php?id={$paymentData['id']}",
+            rtrim($_ENV['BASE_URL'], '/') . "/my-receipt.php?id={$paymentData['id']}",
             $paymentData["password"],
             $paymentData["email"]
         );
