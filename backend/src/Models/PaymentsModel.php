@@ -454,6 +454,12 @@ class PaymentsModel
         ];
     }
 
+    // Firma del enlace del recibo: sin KEY no se puede calcular la de otro ID.
+    public static function receiptToken(int $receiptId): string
+    {
+        return hash_hmac('sha256', "receipt:$receiptId", $_ENV['KEY']);
+    }
+
     public function sendPaymentReceipt(int $studentId, int $paymentId): array
     {
         $payment = DatabaseHelper::selectOne(
@@ -473,10 +479,27 @@ class PaymentsModel
         }
 
         $paymentData = $payment["data"];
+
+        // Los recibos antiguos no tienen contraseña y su PDF se abriría sin pedirla.
+        if (($paymentData["password"] ?? '') === '') {
+            $paymentData["password"] = $this->passwordsHelper->generateRandomPassword(12);
+
+            $update = DatabaseHelper::update(
+                $this->connection,
+                "UPDATE students_payments SET password = ? WHERE id = ?;",
+                "si",
+                [$paymentData["password"], $paymentData["id"]]
+            );
+
+            if (!$update["success"]) {
+                return $update;
+            }
+        }
+
         $emailResponse = $this->emailModel->SendPaymentEmail(
             $paymentData["id"],
             $paymentData,
-            rtrim($_ENV['BASE_URL'], '/') . "/my-receipt.php?id={$paymentData['id']}",
+            rtrim($_ENV['BASE_URL'], '/') . "/my-receipt.php?id={$paymentData['id']}&token=" . self::receiptToken((int) $paymentData['id']),
             $paymentData["password"],
             $paymentData["email"]
         );
