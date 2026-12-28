@@ -1,69 +1,35 @@
-function login(data) {
-  $.ajax({
-    url: `${BASE_URL}/login`,
-    type: "POST",
-    data: {
-      user: data.user,
-      password: data.password,
-    },
-    dataType: "json",
-  })
+$("#loginForm").on("submit", function (e) {
+  e.preventDefault();
+  const $button = $(this).find("[type=submit]").prop("disabled", true);
+
+  $.post({ url: `${BASE_URL}/login`, data: $(this).serialize(), dataType: "json" })
     .done(function (response) {
       if (response.success) {
-        Swal.fire({
-          icon: "success",
-          title: "Login Success",
-          text: "Redirecting to Dashboard",
-          showConfirmButton: false,
-          timer: 1500,
-        }).then(function () {
-          window.location.href = response.redirect || "dashboard.php";
-        });
-      } else {
-        Swal.fire({
-          icon: "error",
-          title: "Error al iniciar sesion",
-          text: response.message,
-        });
+        window.location.href = response.redirect || "dashboard.php";
+        return;
       }
+      $button.prop("disabled", false);
+      Swal.fire({ icon: "error", title: "No se pudo iniciar sesión", text: response.message });
     })
-    .fail(function () {
-      alert("Error");
+    .fail(function (xhr) {
+      $button.prop("disabled", false);
+      Swal.fire({
+        icon: "error",
+        title: "No se pudo iniciar sesión",
+        text: xhr.responseJSON?.message || "No hay respuesta del servidor. Intenta de nuevo.",
+      });
     });
-}
+});
 
 $("#openInNewWindow").on("click", function (event) {
   event.preventDefault();
   window.location.href = `${BASE_URL}/auth/microsoft/login`;
 });
 
-window.addEventListener(
-  "message",
-  function (event) {
-    if (event.data.MiAccto) {
-      // Redirigir a inicio.php
-      window.location.href = event.data.redirect || "dashboard.php";
-    } else if (event.data.error) {
-      // Manejar errores de autenticación
-      alert(
-        "Authentication failed: " + (event.data.detail || event.data.error),
-      );
-    } else {
-      // Manejar otros mensajes
-      alert("Unknown message");
-    }
-  },
-  false,
-);
-
-$("#loginForm").submit(function (e) {
-  e.preventDefault();
-
-  const data = Object.fromEntries(
-    $(this)
-      .serializeArray()
-      .map(({ name, value }) => [name, value]),
-  );
-
-  login(data);
+$("#showPassword").on("click", function () {
+  const show = $("#password").attr("type") === "password";
+  $("#password").attr("type", show ? "text" : "password");
+  $(this)
+    .attr({ "aria-pressed": show, "aria-label": show ? "Ocultar contraseña" : "Mostrar contraseña" })
+    .find("i").attr("class", show ? "bi bi-eye-slash" : "bi bi-eye");
 });

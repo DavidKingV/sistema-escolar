@@ -297,9 +297,7 @@ $("#studentTable").on("click", ".badge", async function () {
   let studentName = $(this).data("name");
   let studentStatus = $(this).data("status");
 
-  $("#statusModalLabel").html(
-    `Editar estatus del alumno: <strong>${studentName}</strong>`,
-  );
+  $("#statusModalLabel").text(`Estatus de ${studentName}`);
 
   await $.post(
     `${BASE_URL}/api/modal/studentStatus`,
@@ -323,8 +321,6 @@ $("#updateStudent").on("submit", function (event) {
     text: "Esta acción no se puede deshacer",
     icon: "warning",
     showCancelButton: true,
-    confirmButtonColor: "rgb(48, 133, 214)",
-    cancelButtonColor: "rgb(221, 51, 51);",
     confirmButtonText: "Sí, actualizar",
     cancelButtonText: "Cancelar",
   }).then((result) => {
@@ -357,8 +353,6 @@ $("#addStudents").on("submit", function (event) {
       text: "Esta acción no se puede deshacer",
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "rgb(48, 133, 214)",
-      cancelButtonColor: "rgb(221, 51, 51);",
       confirmButtonText: "Sí, agregar",
       cancelButtonText: "Cancelar",
     }).then((result) => {
@@ -415,7 +409,7 @@ $("#studentsUsersTable").on("click", ".editStudentUser", function () {
 });
 
 $("#studentUserAdd").on("blur", function () {
-  $(".userSuccess").hide();
+  $(".userError, .userSuccess").text("");
   let studentUserAdd = $(this).val();
   if (studentUserAdd) {
     setTimeout(() => {
@@ -427,7 +421,7 @@ $("#studentUserAdd").on("blur", function () {
 });
 
 $("#studentUserAddEdit").on("blur", function () {
-  $(".userSuccess").hide();
+  $(".userError, .userSuccess").text("");
   let studentUserAdd = $(this).val();
   if (studentUserAdd) {
     setTimeout(() => {
@@ -446,8 +440,6 @@ $("#addStudentsUsers").on("submit", function (event) {
     text: "Esta acción no se puede deshacer",
     icon: "warning",
     showCancelButton: true,
-    confirmButtonColor: "rgb(48, 133, 214)",
-    cancelButtonColor: "rgb(221, 51, 51);",
     confirmButtonText: "Sí, agregar",
     cancelButtonText: "Cancelar",
   }).then((result) => {
@@ -472,8 +464,6 @@ $("#studentsUsersTable").on("click", ".reactivateStudentUser", function () {
       title: "¿Estás seguro de reactivar el usuario?",
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "rgb(48, 133, 214)",
-      cancelButtonColor: "rgb(221, 51, 51);",
       confirmButtonText: "Sí, reactivar",
       cancelButtonText: "Cancelar",
     }).then((result) => {
@@ -497,8 +487,6 @@ $("#studentsUsersTable").on("click", ".desactivateStudentUser", function () {
       title: "¿Estás seguro de desactivar el usuario?",
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "rgb(48, 133, 214)",
-      cancelButtonColor: "rgb(221, 51, 51);",
       confirmButtonText: "Sí, desactivar",
       cancelButtonText: "Cancelar",
     }).then((result) => {
@@ -522,8 +510,6 @@ $("#editStudentsUsers").on("submit", function (event) {
     title: "¿Estás seguro de actualizar el usuario del alumno?",
     icon: "warning",
     showCancelButton: true,
-    confirmButtonColor: "rgb(48, 133, 214)",
-    cancelButtonColor: "rgb(221, 51, 51);",
     confirmButtonText: "Sí, actualizar",
     cancelButtonText: "Cancelar",
   }).then((result) => {
@@ -580,8 +566,6 @@ $("#addStudentGrade").on("submit", function (event) {
     text: "Esta acción no se puede deshacer",
     icon: "warning",
     showCancelButton: true,
-    confirmButtonColor: "rgb(48, 133, 214)",
-    cancelButtonColor: "rgb(221, 51, 51);",
     confirmButtonText: "Sí, agregar",
     cancelButtonText: "Cancelar",
   }).then((result) => {
@@ -608,15 +592,13 @@ $("#studentGroupDetailsForm").on("submit", function (event) {
   let studentGroupData = $(this).serialize();
 
   let urlParams = new URLSearchParams(window.location.search);
-  studentGroupData += `&studentId=${encodeURIComponent(urlParams.get("id"))}`;
+  studentGroupData += `&studentId=${encodeURIComponent(urlParams.get("student"))}`;
 
   Swal.fire({
     title: "Se agregara al alumno al grupo seleccionado",
     text: "¿Estas seguro de agregar al alumno al grupo seleccionado?",
     icon: "warning",
     showCancelButton: true,
-    confirmButtonColor: "rgb(48, 133, 214)",
-    cancelButtonColor: "rgb(221, 51, 51);",
     confirmButtonText: "Sí, actualizar",
     cancelButtonText: "Cancelar",
   }).then((result) => {
@@ -862,12 +844,11 @@ const VerifyUser = async (studentUser) => {
     });
     if (response.success) {
       if (!response.user) {
-        $(".userSuccess").hide();
+        $(".userSuccess").text("");
         $(".userError").text("El usuario ya está asignado a un alumno.");
       } else {
         $("#submitUser").attr("disabled", false);
-        $(".userError").hide();
-        $(".userSuccess").show();
+        $(".userError").text("");
         $(".userSuccess").text("Usuario disponible.");
       }
     } else {

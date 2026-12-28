@@ -2,6 +2,9 @@ import { errorAlert, infoAlert, loadingAlert, successAlert } from "./utils/alert
 import { initializeDataTable } from "./global/dataTables.js";
 import { loadModal } from "./utils/modalLoader.js";
 
+const { escapeHtml } = $.fn.dataTable.util;
+const twoLines = (main, sub) => `<span class="id">${escapeHtml(main ?? "")}</span><span class="sub">${escapeHtml(sub ?? "")}</span>`;
+
 $("#carreersTable").on("click", ".subjectsCarreer", async function () {
   const careerId = $(this).data("id");
 
@@ -75,13 +78,11 @@ function initializeCareerSubjectsModal() {
     initializeDataTable("#subjectsListTable", `${BASE_URL}/api/subjectsListTable`, { careerId }, [
       {
         data: "claveSubject",
-        render: (data, type, row) => `<div class="ps-3"><div class="fw-600 pb-1">${row.claveSubject ?? ""}</div><p class="m-0 text-grey fs-09">${row.claveSubjectChild ?? ""}</p></div>`,
-        className: "text-center py-2",
+        render: (data, type, row) => twoLines(row.claveSubject, row.claveSubjectChild),
       },
       {
         data: "nombre",
-        render: (data, type, row) => `<div class="ps-3"><div class="fw-600 pb-1">${row.nombre ?? ""}</div><p class="m-0 text-grey fs-09">${row.subject_child_nombre ?? ""}</p></div>`,
-        className: "text-center py-2",
+        render: (data, type, row) => twoLines(row.nombre, row.subject_child_nombre),
       },
     ]);
   });

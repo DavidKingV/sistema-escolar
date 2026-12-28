@@ -19,7 +19,7 @@
     ],
     "minimum-stability": "alpha",
     "require": {
-        "php": ">=8.1.0",
+        "php": ">=8.2.0",
         "firebase/php-jwt": "6.10.1",
         "vlucas/phpdotenv": "5.6.0",
         "adnanhussainturki/microsoft-api-php": "^0.04.0",
@@ -29,6 +29,8 @@
         "google/apiclient-services": "^0.384.0",
         "mpdf/mpdf": "^8.2",
         "twig/twig": "^3.3",
-        "phpmailer/phpmailer": "^6.9"
+        "phpmailer/phpmailer": "^6.9",
+        "dicebear/core": "^11.2",
+        "dicebear/styles": "^11.2"
     }
 }

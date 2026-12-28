@@ -100,8 +100,6 @@ function handleUpdateGroup(groupUpdateData) {
     text: "Esta acción no se puede deshacer",
     icon: "warning",
     showCancelButton: true,
-    confirmButtonColor: "rgb(48, 133, 214)",
-    cancelButtonColor: "rgb(221, 51, 51)",
     confirmButtonText: "Sí, actualizar",
     cancelButtonText: "Cancelar",
   }).then((result) => {
@@ -209,8 +207,6 @@ $("#addStudentGroupForm").on("submit", function (e) {
     title: "¿Estás seguro de agregar al alumno al grupo?",
     icon: "warning",
     showCancelButton: true,
-    confirmButtonColor: "rgb(48, 133, 214)",
-    cancelButtonColor: "rgb(221, 51, 51)",
     confirmButtonText: "Sí, agregar",
     cancelButtonText: "Cancelar",
   }).then((result) => {
@@ -506,6 +502,8 @@ GetCarreerName();
 // =======================
 // Cargar grupos del alumno en el modal
 // =======================
+const esc = (value) => $.fn.dataTable.util.escapeHtml(value ?? "");
+
 const loadStudentDuplicateGroups = async (studentId) => {
   try {
     const response = await $.ajax({
@@ -523,26 +521,11 @@ const loadStudentDuplicateGroups = async (studentId) => {
 
     response.data.forEach((group) => {
       $list.append(`
-                <div class="form-check card p-3 mb-2 border">
-                    <div class="d-flex align-items-start gap-3">
-                        <input class="form-check-input mt-1" type="radio" 
-                               name="correctGroup" 
-                               id="group_${group.group_id}" 
-                               value="${group.group_id}">
-                        <label class="form-check-label w-100" for="group_${group.group_id}">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <strong>${group.group_nombre}</strong>
-                                <span class="badge bg-primary">${group.clave}</span>
-                            </div>
-                            <div class="text-muted mt-1" style="font-size: 13px;">
-                                <span><i class="bi bi-book"></i> ${group.carreer_nombre}</span>
-                                <span class="ms-3"><i class="bi bi-tag"></i> ${group.subarea}</span>
-                                <span class="ms-3"><i class="bi bi-calendar"></i> Asignado: ${group.assigned_at}</span>
-                            </div>
-                        </label>
-                    </div>
-                </div>
-            `);
+        <label class="choice">
+          <input class="form-check-input" type="radio" name="correctGroup" id="group_${group.group_id}" value="${group.group_id}">
+          <span><strong>${esc(group.group_nombre)}</strong> (${esc(group.clave)})
+            <small>${esc(group.carreer_nombre)}, ${esc(group.subarea)}. Asignado: ${esc(group.assigned_at)}</small></span>
+        </label>`);
     });
 
     // Habilitar botón al seleccionar un radio
@@ -621,8 +604,6 @@ $("#btnSaveDuplicate").on("click", async function () {
     text: "Se eliminarán los grupos incorrectos del alumno. Esta acción no se puede deshacer.",
     icon: "warning",
     showCancelButton: true,
-    confirmButtonColor: "rgb(48, 133, 214)",
-    cancelButtonColor: "rgb(221, 51, 51)",
     confirmButtonText: "Sí, confirmar",
     cancelButtonText: "Cancelar",
   }).then(async (result) => {

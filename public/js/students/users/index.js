@@ -74,30 +74,27 @@ $("#findMicrosoftUser").on("click", async function () {
       if (response.data && response.data.success) {
         const user = response.data;
 
+        const esc = $.fn.dataTable.util.escapeHtml;
         const userHtml = `
-                    <div class="card">
-                        <div class="card-body">
-                            <h5 class="card-title">Usuario encontrado</h5>
-                            <br>
-                            <form id="microsoftUserSearchResultsForm">
-                                <div class="mb-3">
-                                    <label class="form-label">ID de usuario:</label>
-                                    <input type="text" class="form-control" name="microsoftId" value="${user.id}" readonly>
-                                </div>
-                                <div class="mb-3">
-                                    <label class="form-label">Nombre para mostrar:</label>
-                                    <input type="text" class="form-control" name="displayName" value="${user.displayName}" readonly>
-                                </div>
-                                <div class="mb-3">
-                                    <label class="form-label">Correo electrónico:</label>
-                                    <input type="text" class="form-control" name="mail" value="${user.mail}" readonly>
-                                </div>
-                                <button type="submit" class="btn btn-primary" id="assignMicrosoftUser">Asignar este usuario</button>
-                                <button type="button" class="btn btn-secondary" id="cancelMicrosoftUser">Cancelar</button>
-                            </form>
-                        </div>
-                    </div>
-                `;
+          <form id="microsoftUserSearchResultsForm">
+            <h3>Cuenta encontrada</h3>
+            <div class="mb-3">
+              <label class="form-label" for="microsoftId">ID de usuario</label>
+              <input type="text" class="form-control" id="microsoftId" name="microsoftId" value="${esc(user.id)}" readonly>
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="displayName">Nombre para mostrar</label>
+              <input type="text" class="form-control" id="displayName" name="displayName" value="${esc(user.displayName)}" readonly>
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="mail">Correo electrónico</label>
+              <input type="text" class="form-control" id="mail" name="mail" value="${esc(user.mail)}" readonly>
+            </div>
+            <div class="d-flex justify-content-end gap-2">
+              <button type="button" class="btn btn-secondary" id="cancelMicrosoftUser" data-bs-dismiss="modal">Cancelar</button>
+              <button type="submit" class="btn btn-primary" id="assignMicrosoftUser">Asignar esta cuenta</button>
+            </div>
+          </form>`;
         resultsDiv.append(userHtml);
       } else {
         resultsDiv.append(
@@ -152,7 +149,7 @@ $("#microsoftUserSearchResults").on("submit", "form", async function (event) {
         const response = await enviarPeticionAjax(
           `${BASE_URL}/student/assignMicrosoftUserToStudent`,
           "POST",
-          { dataStudentUser: dataStudentUser }, // ya no necesitas {data}, la función ya lo envuelve
+          { dataStudentUser: data },
         );
 
         hideLoader();

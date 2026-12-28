@@ -11,13 +11,13 @@ import { registerLazyModal } from "../utils/modalLoader.js";
 
 registerLazyModal({ modal: "#StutentEditModal", target: "#admissionStudentEditModalFields", url: `${BASE_URL}/student/modal/studentEdit` });
 
+const { escapeHtml } = $.fn.dataTable.util;
+const text = (data, visible = true) => ({ data, visible, defaultContent: "", render: $.fn.dataTable.render.text() });
+
 $(function () {
   let canApproveAdmissions = false;
 
   $("#newAdmissionsTable").DataTable({
-    language: {
-      url: "https://cdn.datatables.net/plug-ins/1.13.4/i18n/es-ES.json",
-    },
     ordering: false,
     paging: true,
     processing: true,
@@ -39,144 +39,40 @@ $(function () {
     },
     columns: [
       {
-        data: "permissions",
-        render: function (data, type, row) {
+        data: null,
+        render: function (_data, _type, row) {
           if (!canApproveAdmissions) return "";
-          return `
-            <button class="btn btn-success btn-circle m-1 approveStudent" data-id="${row.id}">
-              <i class="bi bi-check2-circle"></i>
-            </button>
-            <br>
-            <button class="btn btn-danger btn-circle m-1 deleteApplication" data-id="${row.id}">
-              <i class="bi bi-trash-fill"></i>
-            </button>`;
+          return `<div class="d-flex">
+            <button type="button" class="btn btn-circle approveStudent" title="Aprobar solicitud" aria-label="Aprobar solicitud" data-id="${row.id}"><i class="bi bi-check-lg"></i></button>
+            <button type="button" class="btn btn-circle btn-danger deleteApplication" title="Eliminar solicitud" aria-label="Eliminar solicitud" data-id="${row.id}"><i class="bi bi-trash"></i></button>
+          </div>`;
         },
-        className: "text-center",
       },
       {
         data: "controlNo",
-        render: function (data, type, row) {
-          if (!data) return "";
-          return `<input type="text" class="form-control form-control-sm editable-field" name="controlNo" value="${row.controlNo || ""}">`;
-        },
-        className: "text-center",
+        render: (data) =>
+          data ? `<input type="text" class="form-control form-control-sm editable-field" name="controlNo" aria-label="Número de control" value="${escapeHtml(data)}">` : "",
       },
-      {
-        data: "firstName",
-        render: function (data) {
-          return data || "";
-        },
-        className: "text-center",
-      },
-      {
-        data: "lastNames",
-        render: function (data) {
-          return data || "";
-        },
-        className: "text-center",
-      },
-      {
-        data: "gender",
-        render: function (data) {
-          return data || "";
-        },
-        className: "text-center",
-        visible: false, // ⬅️ OCULTA LA COLUMNA COMPLETAMENTE
-      },
-      {
-        data: "birthday",
-        render: function (data) {
-          return data || "";
-        },
-        className: "text-center",
-      },
-      {
-        data: "placeBirth",
-        render: function (data) {
-          return data || "";
-        },
-        className: "text-center",
-        visible: false, // ⬅️ OCULTA LA COLUMNA COMPLETAMENTE
-      },
-      {
-        data: "nationality",
-        render: function (data) {
-          return data || "";
-        },
-        className: "text-center",
-      },
-      {
-        data: "curp",
-        render: function (data) {
-          return data || "";
-        },
-        className: "text-center",
-      },
-      {
-        data: "age",
-        render: function (data) {
-          return data || "";
-        },
-        className: "text-center",
-      },
-      {
-        data: "civilStatus",
-        render: function (data) {
-          return data || "";
-        },
-        className: "text-center",
-        visible: false, // ⬅️ OCULTA LA COLUMNA COMPLETAMENTE
-      },
-      {
-        data: "adress",
-        render: function (data) {
-          return data || "";
-        },
-        className: "text-center",
-        visible: false, // ⬅️ OCULTA LA COLUMNA COMPLETAMENTE
-      },
-      {
-        data: "phone",
-        render: function (data) {
-          return data || "";
-        },
-        className: "text-center",
-      },
-      {
-        data: "email",
-        render: function (data) {
-          return data || "";
-        },
-        className: "text-center",
-      },
-      {
-        data: "lastStudies",
-        render: function (data) {
-          return data || "";
-        },
-        className: "text-center",
-        visible: false, // ⬅️ OCULTA LA COLUMNA COMPLETAMENTE
-      },
-      {
-        data: "program",
-        render: function (data) {
-          return data || "";
-        },
-        className: "text-center",
-      },
+      text("firstName"),
+      text("lastNames"),
+      text("gender", false),
+      text("birthday"),
+      text("placeBirth", false),
+      text("nationality"),
+      text("curp"),
+      text("age"),
+      text("civilStatus", false),
+      text("adress", false),
+      text("phone"),
+      text("email"),
+      text("lastStudies", false),
+      text("program"),
       {
         data: "pdf",
-        render: function (data, type, row) {
-          if (data) {
-            return `
-                        <button type="button" class="btn btn-outline-primary btn-sm ver-pdf" data-pdf="${data}">
-                            Ver PDF
-                        </button>`;
-          } else {
-            return `<span class="text-muted">Sin archivo</span>`;
-          }
-        },
-        className: "text-center",
+        render: (data) =>
+          data
+            ? `<button type="button" class="btn btn-secondary btn-sm ver-pdf" data-pdf="${escapeHtml(data)}">Ver PDF</button>`
+            : `<span class="text-muted">Sin archivo</span>`,
       },
     ],
   });

@@ -18,6 +18,10 @@ $router->post('/carreer/deleteCarreerById', [Vendor\Schoolarsystem\Controllers\C
 // Carreers Modal Routes
 $router->post('/carreer/modal/careerEdit', [Vendor\Schoolarsystem\Controllers\CarreersController::class, 'careerEditModal'], [AuthMiddleware::class]);
 
+// Dashboard Routes
+$router->get('/dashboard/getSummary', [Vendor\Schoolarsystem\Controllers\DashboardController::class, 'getSummary'], [AuthMiddleware::class]);
+$router->get('/dashboard/getEvents', [Vendor\Schoolarsystem\Controllers\DashboardController::class, 'getEvents'], [AuthMiddleware::class]);
+
 // Groups Routes
 $router->get('/group/getGroupById', [Vendor\Schoolarsystem\Controllers\GroupsController::class, 'getGroupById'], [AuthMiddleware::class]);
 $router->get('/group/getAllGroups', [Vendor\Schoolarsystem\Controllers\GroupsController::class, 'getAllGroups'], [AuthMiddleware::class]);

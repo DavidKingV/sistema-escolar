@@ -106,15 +106,9 @@ class MicrosoftActions{
             $dataUrl = 'data:image/jpeg;base64,' . $base64Image;
     
             return $dataUrl;
-        }catch (\GuzzleHttp\Exception\ClientException $e) {
-            if ($e->getResponse()->getStatusCode() == 401) {
-                // redirige al usuario a la página de inicio de sesión o a donde desees
-                return 'Error: ' . $e->getMessage();
-                exit();
-            } else {
-                // maneja otros códigos de error si es necesario
-                return 'Error: ' . $e->getMessage();
-            }
+        } catch (\GuzzleHttp\Exception\GuzzleException) {
+            // La cuenta no tiene foto o Microsoft no respondió.
+            return null;
         }
     }
 

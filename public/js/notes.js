@@ -62,8 +62,8 @@ $("#studentGradesTable").on("click", ".studentGrade", async function () {
 
   let gradeId = $(this).data("grade");
 
-  $("#makeOverExamModalLabel").html(
-    "Recursamiento para " +
+  $("#makeOverExamModalLabel").text(
+    "Recursamiento de " +
       studentName +
       " - " +
       subjectName +
@@ -100,8 +100,8 @@ $("#studentGradesTable").on("click", ".mekeOver", async function () {
     makeOverId = null;
   }
 
-  $("#makeOverViewModalLabel").html(
-    "calificacion de Recursamiento para " + studentName,
+  $("#makeOverViewModalLabel").text(
+    "Calificación de recursamiento de " + studentName,
   );
   $("#makeOverViewModal").modal("show");
   await openMakeOverDetails({ makeOverId });
@@ -116,8 +116,8 @@ $("#studentGradesTable").on("click", ".makeOverChild", async function () {
     makeOverChildId = null;
   }
 
-  $("#makeOverViewModalLabel").html(
-    "calificacion de Recursamiento para " + studentName,
+  $("#makeOverViewModalLabel").text(
+    "Calificación de recursamiento de " + studentName,
   );
   $("#makeOverViewModal").modal("show");
   await openMakeOverDetails({ makeOverChildId });

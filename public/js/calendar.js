@@ -25,24 +25,27 @@ $(function () {
     eventSources: [
       {
         googleCalendarId: "atencion-alumnos@esmefis.edu.mx",
-        color: "#f9cb7d",
         display: "block",
-        textColor: "#0951f5",
-        className: "hvr-shrink val_c",
+        className: "ev-practica",
       },
     ],
 
-    themeSystem: "bootstrap5",
     selectable: false,
 
-    initialView: "dayGridWeek",
+    initialView: innerWidth < 768 ? "listWeek" : "dayGridWeek",
     views: {
       dayGridWeek: {
         duration: { days: 8 },
+        buttonText: "Semana",
       },
     },
     timeZone: "local",
     locale: "es",
+    height: "auto",
+    eventTimeFormat: { hour: "2-digit", minute: "2-digit", hourCycle: "h23" },
+    noEventsText: "No hay prácticas en estas fechas",
+    buttonText: { today: "Hoy", month: "Mes", week: "Semana", list: "Lista" },
+    buttonHints: { prev: "Anterior", next: "Siguiente", today: "Ir a hoy" },
 
     hiddenDays: [6],
 
@@ -68,9 +71,7 @@ $(function () {
     },
     dateClick: async function (info) {
       loadingSpinner(true, "#addEventModalBody");
-      $("#addEventModalLabel").html(
-        "Agregar alumno para el " + info.dateStr + "",
-      );
+      $("#addEventModalLabel").text(`Agregar práctica para el ${info.dateStr}`);
       $("#addEventModal").modal("show");
       await openAddEventModal({ date: info.dateStr });
     },
@@ -80,7 +81,7 @@ $(function () {
       $("#eventDetailsBody").html("");
       loadingSpinner(true, "#eventDetailsBody");
       $("#eventDetails").modal("show");
-      $("#eventDetailsLabel").html(info.event.title);
+      $("#eventDetailsLabel").text(info.event.title);
       try {
         await loadModal(
           `${BASE_URL}/api/modal/eventDetails`,
@@ -101,7 +102,7 @@ $(function () {
 });
 
 $("#openAddEvent").on("click", function () {
-  $("#addEventModalLabel").text("Agregar Evento");
+  $("#addEventModalLabel").text("Agregar práctica");
 
   $("#addEventModalBody").html(`
         <div class="text-center p-3">
@@ -184,8 +185,8 @@ function initializeAddEventModal() {
     }
 
     const result = await Swal.fire({
-      title: "¿Estás seguro de agregar el evento?",
-      text: "Se registrará el evento en el calendario",
+      title: "¿Agregar la práctica?",
+      text: "Se registrará en el calendario de prácticas.",
       icon: "warning",
       showCancelButton: true,
       confirmButtonText: "Sí, agregar",
