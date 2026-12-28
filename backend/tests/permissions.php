@@ -22,7 +22,7 @@ $router = new Router();
 require __DIR__ . '/../routes/web.php';
 require __DIR__ . '/../routes/api.php';
 
-$public = ['/', '/login', '/logout', '/auth/microsoft/login', '/auth/microsoft/callback'];
+$public = ['/', '/login', '/logout', '/auth/microsoft/login', '/auth/microsoft/callback', '/backend/login/callback', '/backend/login/callback.php'];
 $map = require __DIR__ . '/../routes/permissions.php';
 $known = array_merge(...array_values(require __DIR__ . '/../src/PermissionMap.php'));
 $protected = [];
