@@ -100,17 +100,19 @@ class PracticalHoursController
         }
 
         $user = auth::user();
+        $canDelete = PermissionHelper::canAccess(
+            ['delete_practical_hours'],
+            $user['permissions'] ?? [],
+            $user['isAdmin'] ?? false
+        );
 
         return [
             "success" => true,
-            "permissions" => [
-                "canManageStudents" => PermissionHelper::canAccess(
-                    ['delete_practical_hours'],
-                    $user['permissions'] ?? [],
-                    $user['isAdmin'] ?? false
-                )
-            ],
-            "data" => $response['data'],
+            // La tabla muestra el botón de eliminar según "actions" de cada fila.
+            "data" => array_map(
+                static fn($hour) => $hour + ['actions' => $canDelete],
+                $response['data']
+            ),
             "message" => $response['message'] ?? ''
         ];
     }

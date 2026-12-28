@@ -3,6 +3,8 @@
 namespace Vendor\Schoolarsystem\Core;
 
 use ReflectionMethod;
+use ReflectionNamedType;
+use ReflectionParameter;
 
 class Router
 {
@@ -97,9 +99,20 @@ class Router
 
                 foreach ($parameters as $parameter) {
 
-                    $arguments[] = $request->input(
-                        $parameter->getName()
-                    );
+                    $value = $request->input($parameter->getName());
+
+                    if (!self::accepts($parameter, $value)) {
+
+                        ResponseEmitter::emit(Response::json([
+                            'success' => false,
+                            'message' => "El parámetro '{$parameter->getName()}' falta o no es válido."
+                        ], 422));
+
+                        return;
+
+                    }
+
+                    $arguments[] = $value;
 
                 }
 
@@ -129,5 +142,22 @@ class Router
         }
 
         ResponseEmitter::emit($result);
+    }
+
+    private static function accepts(ReflectionParameter $parameter, mixed $value): bool
+    {
+        $type = $parameter->getType();
+
+        if ($value === null) {
+            return $type === null || $type->allowsNull();
+        }
+
+        return match ($type instanceof ReflectionNamedType ? $type->getName() : null) {
+            'int' => filter_var($value, FILTER_VALIDATE_INT) !== false,
+            'float' => is_numeric($value),
+            'string' => is_scalar($value),
+            'array' => is_array($value),
+            default => true,
+        };
     }
 }

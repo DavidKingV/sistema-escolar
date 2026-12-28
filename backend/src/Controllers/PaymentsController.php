@@ -276,8 +276,10 @@ class PaymentsController
 
             $paymentInfo = $this->payments->verifyMonthlyPayment($studentId);
 
-            if (!($paymentInfo['success'] ?? false) || !isset($paymentInfo['payment_day']))
+            if (!($paymentInfo['success'] ?? false) || !isset($paymentInfo['data']['payment_day']))
                 continue;
+
+            $paymentInfo = $paymentInfo['data'];
 
             $diaLimitePago = (int) $paymentInfo['payment_day'];
             $montoPagar = (float) $paymentInfo['monthly_amount'];

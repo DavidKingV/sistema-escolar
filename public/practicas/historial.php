@@ -116,6 +116,4 @@
 
 <!-- Custom JS -->
 <script type="module" src="../js/hoursHistorial.js"></script>
-<!--<script type="module" src="public/js/students.js"></script>
-<script src="js/utils/validate.js"></script>
-<script type="module" src="js/utils/sessions.js"></script>-->
+<script type="module" src="../js/utils/sessions.js"></script>
