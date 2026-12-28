@@ -6,32 +6,30 @@ if (!isset($date)) {
 
 $safeDate = htmlspecialchars((string) $date, ENT_QUOTES, 'UTF-8');
 ?>
-<form action="" id="addEvent">
-    <div class="form-group">
-        <div class="mb-3">
-            <label for="date" class="form-label">Fecha del evento <span class="text-danger">*</span></label>
-            <input class="form-control" id="date" name="date" type="date" value="<?= $safeDate ?>"
-                <?= $date !== '' ? 'readonly' : '' ?>>
+<form id="addEvent">
+    <input type="hidden" id="studentName" name="studentName">
+    <div class="row g-3">
+        <div class="col-12">
+            <label class="form-label" for="student">Alumno <span class="text-danger" aria-hidden="true">*</span></label>
+            <select class="form-select" id="student" name="student">
+                <option value="0">Selecciona un alumno</option>
+            </select>
         </div>
-        <div class="mb-3">
-            <label for="student" class="form-label">Nombre del alumno <span class="text-danger">*</span></label>
-            <select class="form-select" id="student" name="student"><option selected value="0">Nombre</option></select>
+        <div class="col-12">
+            <label class="form-label" for="date">Fecha <span class="text-danger" aria-hidden="true">*</span></label>
+            <input type="date" class="form-control" id="date" name="date" value="<?= $safeDate ?>" <?= $date !== '' ? 'readonly' : '' ?>>
         </div>
-        <div class="mb-3" hidden>
-            <label for="studentName">Nombre del alumno:</label>
-            <input class="form-control" id="studentName" name="studentName" type="text" readonly>
+        <div class="col-6">
+            <label class="form-label" for="start">Hora de ingreso <span class="text-danger" aria-hidden="true">*</span></label>
+            <input type="text" class="form-control" id="start" name="start" autocomplete="off">
         </div>
-        <div class="mb-3">
-            <label for="start" class="form-label">Hora de ingreso <span class="text-danger">*</span></label>
-            <input class="form-control" id="start" name="start" type="text">
+        <div class="col-6">
+            <label class="form-label" for="end">Hora de salida <span class="text-danger" aria-hidden="true">*</span></label>
+            <input type="text" class="form-control" id="end" name="end" autocomplete="off">
         </div>
-        <div class="mb-3">
-            <label for="end" class="form-label">Hora de salida <span class="text-danger">*</span></label>
-            <input class="form-control" id="end" name="end" type="text">
-        </div>
-        <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
-            <button type="submit" class="btn btn-success">Registrar</button>
-        </div>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Agregar práctica</button>
     </div>
 </form>

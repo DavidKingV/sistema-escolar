@@ -17,27 +17,15 @@ $(function () {
     `${BASE_URL}/api/getStudentsHours`,
     {},
     [
-      { data: "nombre", className: "text-center" },
-      { data: "total_hours", className: "text-center" },
-      { data: "date", className: "text-center" },
+      { data: "nombre", className: "id", render: $.fn.dataTable.render.text() },
+      { data: "total_hours", className: "text-end" },
+      { data: "date", className: "d-none d-sm-table-cell" },
       {
         data: null,
-        render: function (data, type, row) {
-          return (
-            `<button data-id="` +
-            row.studentId +
-            `" class="btn btn-info btn-circle addHours" data-bs-toggle="modal" data-bs-target="#addHoursModal"><i class="bi bi-plus-square"></i></button> 
-            <button data-id="` +
-            row.studentId +
-            `" data-total="` +
-            row.total_hours +
-            `" class="btn btn-primary btn-circle seeTotal" data-bs-toggle="modal" data-bs-target="#seeTotalModal"><i class="bi bi-eye-fill"></i></button> 
-            <button id="generateReport" data-id="` +
-            row.studentId +
-            `" class="btn btn-success btn-circle"><i class="bi bi-file-earmark-check-fill"></i></button>`
-          );
-        },
-        className: "text-center",
+        className: "text-end",
+        render: (_data, _type, row) => `
+          <button type="button" class="btn btn-circle addHours" title="Agregar horas" aria-label="Agregar horas" data-id="${row.studentId}" data-bs-toggle="modal" data-bs-target="#addHoursModal"><i class="bi bi-plus-lg"></i></button>
+          <button type="button" class="btn btn-circle seeTotal" title="Ver horas" aria-label="Ver horas" data-id="${row.studentId}" data-total="${row.total_hours}" data-bs-toggle="modal" data-bs-target="#seeTotalModal"><i class="bi bi-eye"></i></button>`,
       },
     ],
   );
@@ -130,13 +118,13 @@ function initializeAddHoursModal() {
 async function initializeTotalModal() {
   const studentId = $("#studentHoursContent").data("student-id");
   await initializeDataTable("#studentHoursDataTable", `${BASE_URL}/api/getStudentlHoursData`, { studentId }, [
-    { data: "date", className: "text-center" },
-    { data: "hours", className: "text-center" },
-    { data: "status", className: "text-center" },
+    { data: "date" },
+    { data: "hours", className: "text-end" },
+    { data: "status" },
     {
       data: "actions",
-      render: (data, type, row) => data ? `<button data-id="${row.id}" class="btn btn-danger btn-circle deleteHour"><i class="bi bi-trash-fill"></i></button>` : "",
-      className: "text-center",
+      className: "text-end",
+      render: (data, type, row) => data ? `<button type="button" class="btn btn-circle btn-danger deleteHour" title="Eliminar registro" aria-label="Eliminar registro" data-id="${row.id}"><i class="bi bi-trash"></i></button>` : "",
     },
   ]);
 

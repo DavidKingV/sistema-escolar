@@ -96,8 +96,6 @@ $("#addTeachersUsers").submit(function (e) {
     title: "¿Estás seguro de agregar el usuario al profesor?",
     icon: "warning",
     showCancelButton: true,
-    confirmButtonColor: "rgb(48, 133, 214)",
-    cancelButtonColor: "rgb(221, 51, 51);",
     confirmButtonText: "Sí, agregar",
     cancelButtonText: "Cancelar",
   }).then((result) => {
@@ -122,8 +120,6 @@ $("#teacherUsersTable").on("click", ".desactivateTeacherUser", function () {
       title: "¿Estás seguro de desactivar el usuario del profesor?",
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "rgb(48, 133, 214)",
-      cancelButtonColor: "rgb(221, 51, 51);",
       confirmButtonText: "Sí, desactivar",
       cancelButtonText: "Cancelar",
     }).then((result) => {
@@ -147,8 +143,6 @@ $("#teacherUsersTable").on("click", ".reactivateTeacherUser", function () {
       title: "¿Estás seguro de reactivar el usuario del profesor?",
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "rgb(48, 133, 214)",
-      cancelButtonColor: "rgb(221, 51, 51);",
       confirmButtonText: "Sí, reactivar",
       cancelButtonText: "Cancelar",
     }).then((result) => {
@@ -379,8 +373,6 @@ $("#addTeachers").submit(function (e) {
       title: "¿Estás seguro de agregar al profesor?",
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "rgb(48, 133, 214)",
-      cancelButtonColor: "rgb(221, 51, 51);",
       confirmButtonText: "Sí, agregar",
       cancelButtonText: "Cancelar",
     }).then((result) => {
@@ -410,8 +402,6 @@ $("#editTeacherForm").submit(function (e) {
     title: "¿Estás seguro de actualizar los datos del profesor?",
     icon: "warning",
     showCancelButton: true,
-    confirmButtonColor: "rgb(48, 133, 214)",
-    cancelButtonColor: "rgb(221, 51, 51);",
     confirmButtonText: "Sí, actualizar",
     cancelButtonText: "Cancelar",
   }).then((result) => {
@@ -457,8 +447,6 @@ $("#editTeachersUsers").submit(function (e) {
     title: "¿Estás seguro de actualizar los datos del usuario del profesor?",
     icon: "warning",
     showCancelButton: true,
-    confirmButtonColor: "rgb(48, 133, 214)",
-    cancelButtonColor: "rgb(221, 51, 51);",
     confirmButtonText: "Sí, actualizar",
     cancelButtonText: "Cancelar",
   }).then((result) => {

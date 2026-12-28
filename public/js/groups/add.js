@@ -25,8 +25,6 @@ $("#addGroups").on("submit", function (e) {
       title: "¿Estás seguro de agregar al grupo?",
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "rgb(48, 133, 214)",
-      cancelButtonColor: "rgb(221, 51, 51);",
       confirmButtonText: "Sí, agregar",
       cancelButtonText: "Cancelar",
     }).then((result) => {

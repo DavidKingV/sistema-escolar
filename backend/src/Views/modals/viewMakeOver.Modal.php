@@ -5,9 +5,26 @@ if (!isset($makeOverId)) {
 }
 ?>
 <div id="makeOverDetails" data-make-over-id="<?= (int) $makeOverId ?>">
-    <div class="mb-3"><label for="viewMakeOverSubjectName" class="form-label">Materia</label><input type="text" class="form-control" id="viewMakeOverSubjectName" disabled></div>
-    <div class="mb-3"><label for="viewMakeOverSubjectChildName" class="form-label">Submateria</label><input type="text" class="form-control" id="viewMakeOverSubjectChildName" disabled></div>
-    <div class="mb-3"><label for="viewMakeOverContinuosGrade" class="form-label">Calificación continua</label><input type="text" class="form-control" id="viewMakeOverContinuosGrade" disabled></div>
-    <div class="mb-3"><label for="viewMakeOverExamGrade" class="form-label">Examen</label><input type="text" class="form-control" id="viewMakeOverExamGrade" disabled></div>
-    <div class="mb-3"><label for="viewMakeOverFinalGrade" class="form-label">Calificación final</label><input type="text" class="form-control" id="viewMakeOverFinalGrade" disabled></div>
+    <div class="row g-3">
+        <div class="col-12">
+            <label class="form-label" for="viewMakeOverSubjectName">Materia</label>
+            <input type="text" class="form-control" id="viewMakeOverSubjectName" disabled>
+        </div>
+        <div class="col-12">
+            <label class="form-label" for="viewMakeOverSubjectChildName">Submateria</label>
+            <input type="text" class="form-control" id="viewMakeOverSubjectChildName" disabled>
+        </div>
+        <div class="col-4">
+            <label class="form-label" for="viewMakeOverContinuosGrade">Continua</label>
+            <input type="text" class="form-control" id="viewMakeOverContinuosGrade" disabled>
+        </div>
+        <div class="col-4">
+            <label class="form-label" for="viewMakeOverExamGrade">Examen</label>
+            <input type="text" class="form-control" id="viewMakeOverExamGrade" disabled>
+        </div>
+        <div class="col-4">
+            <label class="form-label" for="viewMakeOverFinalGrade">Final</label>
+            <input type="text" class="form-control" id="viewMakeOverFinalGrade" disabled>
+        </div>
+    </div>
 </div>

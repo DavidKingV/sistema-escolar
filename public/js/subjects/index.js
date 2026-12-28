@@ -72,8 +72,6 @@ $("#updateSubjectChild").click(function () {
     title: "¿Estás seguro de actualizar los datos de la materia hija?",
     icon: "warning",
     showCancelButton: true,
-    confirmButtonColor: "rgb(48, 133, 214)",
-    cancelButtonColor: "rgb(221, 51, 51);",
     confirmButtonText: "Sí, actualizar",
     cancelButtonText: "Cancelar",
   }).then((result) => {
@@ -158,8 +156,6 @@ $("#addSubjectChild").submit(function (e) {
     title: "¿Estás seguro de agregar la materia hija?",
     icon: "warning",
     showCancelButton: true,
-    confirmButtonColor: "rgb(48, 133, 214)",
-    cancelButtonColor: "rgb(221, 51, 51);",
     confirmButtonText: "Sí, agregar",
     cancelButtonText: "Cancelar",
   }).then((result) => {
@@ -184,8 +180,6 @@ $("#updateSubject").submit(function (e) {
     title: "¿Estás seguro de actualizar los datos de la materia?",
     icon: "warning",
     showCancelButton: true,
-    confirmButtonColor: "rgb(48, 133, 214)",
-    cancelButtonColor: "rgb(221, 51, 51);",
     confirmButtonText: "Sí, actualizar",
     cancelButtonText: "Cancelar",
   }).then((result) => {
@@ -259,8 +253,6 @@ $("#addSubjects").submit(function (e) {
       title: "¿Estás seguro de agregar la materia?",
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "rgb(48, 133, 214)",
-      cancelButtonColor: "rgb(221, 51, 51);",
       confirmButtonText: "Sí, agregar",
       cancelButtonText: "Cancelar",
     }).then((result) => {

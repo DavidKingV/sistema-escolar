@@ -14,7 +14,7 @@ export async function confirmSensitiveAction({
       : "Ingresa tu contraseña para continuar",
     icon: "warning",
     showCancelButton: true,
-    confirmButtonColor: "#d33",
+    customClass: { popup: "danger" },
     confirmButtonText,
     cancelButtonText: "Cancelar",
     allowOutsideClick: false,

@@ -4,6 +4,11 @@ export function validateForm(formId, rules, messages) {
     messages: messages,
     errorElement: "span", // Opcional: Puedes definir el elemento de error
     errorClass: "badge text-bg-danger", // Opcional: Agregar una clase personalizada
+    errorPlacement: function (error, element) {
+      const group = element.closest(".input-group, .password");
+      const select2 = element.next(".select2");
+      error.insertAfter(group.length ? group : select2.length ? select2 : element);
+    },
     highlight: function (element) {
       $(element).closest(".form-control").addClass("has-error"); // Añade la clase a la estructura que contiene el input
       $(element).addClass("input-error"); // Añade una clase al input para darle borde rojo

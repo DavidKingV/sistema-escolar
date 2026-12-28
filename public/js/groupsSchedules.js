@@ -15,29 +15,11 @@ $(function () {
     `${BASE_URL}/api/getGroupSchedules`,
     { groupId: groupId },
     [
-      { data: "title", className: "text-center", render: $.fn.dataTable.render.text() },
-      { data: "date", className: "text-center", render: $.fn.dataTable.render.text() },
-      { data: "start", className: "text-center", render: $.fn.dataTable.render.text() },
-      { data: "end", className: "text-center", render: $.fn.dataTable.render.text() },
-      { data: "description", className: "text-center", render: $.fn.dataTable.render.text() },
-      {
-        data: null,
-        render: function (data, type, row) {
-          return (
-            `<button data-id="` +
-            row.studentId +
-            `" class="btn btn-info btn-circle addHours" data-bs-toggle="modal" data-bs-target="#addHoursModal"><i class="bi bi-plus-square"></i></button> <button data-id="` +
-            row.studentId +
-            `" data-total="` +
-            row.total_hours +
-            `" class="btn btn-primary btn-circle seeTotal" data-bs-toggle="modal" data-bs-target="#seeTotalModal"><i class="bi bi-eye-fill"></i></button> 
-            <button id="generateReport" data-id="` +
-            row.studentId +
-            `" class="btn btn-success btn-circle"><i class="bi bi-file-earmark-check-fill"></i></button>`
-          );
-        },
-        className: "text-center",
-      },
+      { data: "title", className: "id", render: $.fn.dataTable.render.text() },
+      { data: "date", render: $.fn.dataTable.render.text() },
+      { data: "start", render: $.fn.dataTable.render.text() },
+      { data: "end", render: $.fn.dataTable.render.text() },
+      { data: "description", className: "d-none d-md-table-cell", render: $.fn.dataTable.render.text() },
     ],
   );
 });
@@ -66,6 +48,7 @@ const addSchedule = async (data) => {
         if (data.success) {
           successAlertAuto(data.message);
           $("#formAddSchedule")[0].reset();
+          $("#schedulesTable").DataTable().ajax.reload();
         } else {
           errorAlert(data.message);
         }

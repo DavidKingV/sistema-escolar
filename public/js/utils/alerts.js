@@ -61,8 +61,6 @@ export function confirmAlert(
     text: message,
     icon: "warning",
     showCancelButton: true,
-    confirmButtonColor: "#3085d6",
-    cancelButtonColor: "#d33",
     confirmButtonText: confirmButtonText,
     cancelButtonText: cancelButtonText,
   }).then((result) => {
@@ -83,8 +81,6 @@ export function confirmCloseSession(
     text: message,
     icon: "warning",
     showCancelButton: true,
-    confirmButtonColor: "#3085d6",
-    cancelButtonColor: "#d33",
     confirmButtonText: confirmButtonText,
     cancelButtonText: cancelButtonText,
   }).then((result) => {

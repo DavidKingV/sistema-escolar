@@ -44,14 +44,14 @@ if (!$authSource) {
 $userName = 'Usuario';
 $userPhoto = $_ENV['DEFAULT_PROFILE_PHOTO'];
 
-// 🔹 Validar permisos básicos antes de continuar
+// Validar permisos básicos antes de continuar
 if (!$isAdmin && empty($userRole)) {
     http_response_code(403);
     include __DIR__ . '/alerts.php';
     exit();
 }
 
-// 🔹 Flujo según tipo de sesión
+// Flujo según tipo de sesión
 if ($authSource === 'microsoft' && $accessToken) {
     // Caso: Microsoft login
     $userName = MicrosoftActions::getUserName($accessToken);
@@ -98,356 +98,130 @@ if ($authSource === 'microsoft' && $accessToken) {
     exit();
 }
 
-$sidebarRole = htmlspecialchars($userRole ?? '', ENT_QUOTES, 'UTF-8');
-$sidebarRoleName = htmlspecialchars($roleName ?? '', ENT_QUOTES, 'UTF-8');
-$sidebarAuthSource = htmlspecialchars($authSource ?? '', ENT_QUOTES, 'UTF-8');
-$sidebarIsAdmin = $isAdmin ? 'true' : 'false';
-$sidebarPermissions = htmlspecialchars(json_encode($userPerms, JSON_UNESCAPED_UNICODE) ?: '[]', ENT_QUOTES, 'UTF-8');
+$e = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 
+// Secciones del menú: [etiqueta, icono, ruta | subenlaces]. Subenlace: [etiqueta, ruta, permiso requerido].
+$menuSections = [
+    '' => [
+        ['Inicio', 'house', 'dashboard.php'],
+    ],
+    'Escolar' => [
+        ['Admisiones', 'file-earmark-text', [['Solicitudes', 'admissions/solicitudes.php']]],
+        ['Alumnos', 'people', [
+            ['Lista de alumnos', 'alumnos.php'],
+            ['Agregar alumno', 'alumnos/altas.php'],
+            ['Usuarios', 'alumnos/usuarios.php', 'manage_students_users'],
+        ]],
+        ['Grupos', 'collection', [
+            ['Lista de grupos', 'grupos.php'],
+            ['Agregar grupo', 'grupos/altas.php', 'manage_groups'],
+            ['Duplicados', 'grupos/duplicados.php'],
+        ]],
+        ['Horas prácticas', 'calendar-check', [
+            ['Calendario', 'practicas/calendario.php'],
+            ['Historial', 'practicas/historial.php'],
+        ]],
+    ],
+    'Administración' => [
+        ['Pagos', 'cash-coin', [
+            ['Registrar pago', 'pagos/nuevo-pago.php', 'add_payments'],
+            ['Lista de pagos', 'pagos/pagos.php'],
+        ]],
+        ['Profesores', 'person-workspace', [
+            ['Lista de profesores', 'profesores.php', 'manage_teachers'],
+            ['Agregar profesor', 'profesores/altas.php', 'manage_teachers'],
+            ['Usuarios', 'profesores/usuarios.php', 'manage_teachers'],
+        ]],
+        ['Carreras', 'mortarboard', [
+            ['Lista de carreras', 'carreras.php', 'manage_carrers'],
+            ['Agregar carrera', 'carreras/altas.php', 'manage_carrers'],
+        ]],
+        ['Materias', 'book', [
+            ['Lista de materias', 'materias.php', 'manage_subjects'],
+            ['Agregar materia', 'materias/altas.php', 'manage_subjects'],
+        ]],
+    ],
+];
+
+// Pantallas que se abren desde una lista y no tienen entrada propia en el menú.
+$childPages = [
+    'alumnos/calificaciones.php' => ['alumnos.php', 'Calificaciones'],
+    'grupos/detalles.php' => ['grupos.php', 'Detalles del grupo'],
+    'grupos/horarios.php' => ['grupos.php', 'Horarios'],
+];
+
+$publicDir = str_replace('\\', '/', (string) realpath(__DIR__ . '/../../../public'));
+$currentPage = ltrim(substr(str_replace('\\', '/', (string) realpath($_SERVER['SCRIPT_FILENAME'])), strlen($publicDir)), '/');
+$activePage = $childPages[$currentPage][0] ?? $currentPage;
+$menuUrl = static fn (string $path): string => $e($_ENV['BASE_URL'] . '/' . $path);
+$breadcrumb = [];
+
+// La página lo imprime dentro de <body> con la variable $mainMenu.
+ob_start();
 ?>
-<div id="sidebar" data-role="<?php echo $sidebarRole; ?>" data-role-name="<?php echo $sidebarRoleName; ?>"
-    data-auth-source="<?php echo $sidebarAuthSource; ?>" data-is-admin="<?php echo $sidebarIsAdmin; ?>"
-    data-permissions="<?php echo $sidebarPermissions; ?>">
-    <div class="sidebar-header d-flex justify-content-between align-items-center">
-        <h3 class="mb-0">ESMEFIS</h3>
+<nav id="sidebar" aria-label="Menú principal" data-role="<?= $e($userRole) ?>" data-role-name="<?= $e($roleName) ?>"
+    data-auth-source="<?= $e($authSource) ?>" data-is-admin="<?= $isAdmin ? 'true' : 'false' ?>"
+    data-permissions="<?= $e(json_encode($userPerms, JSON_UNESCAPED_UNICODE) ?: '[]') ?>">
+    <div class="sidebar-header">
+        <img src="<?= $menuUrl('assets/img/escudo-recortado.png') ?>" alt="">
+        <div><strong>ESMEFIS</strong><small>Control escolar</small></div>
     </div>
     <ul class="nav flex-column">
-        <li class="nav-item">
-            <a href="<?php echo $_ENV['BASE_URL']; ?>/dashboard.php" class="sidebar-link">
-                <i class="bi bi-house-fill px-3"></i>
-                <span class="sidebar-link-text">Dashboard</span>
-            </a>
-        </li>
-
-        <!-- Alumnos -->
-        <li class="nav-item">
-            <a class="sidebar-link dropdown-toggle" data-bs-toggle="collapse" href="#admissionsMenu" role="button"
-                aria-expanded="false" aria-controls="admissionsMenu">
-                <i class="bi bi-file-earmark-text px-3"></i>
-                <span class="sidebar-link-text">Admisiones</span>
-            </a>
-            <ul id="admissionsMenu" class="submenu collapse">
-                <li class="nav-item">
-                    <a href="<?php echo $_ENV['BASE_URL']; ?>/admissions/solicitudes.php"
-                        class="list-group-item list-group-item-action sidebar-link">
-                        <i class="fas fa-list"></i> Solicitudes
-                    </a>
-                </li>
-                <!--<li class="nav-item">
-                    <a href="<?php echo $_ENV['BASE_URL']; ?>/admissions/altas.php" class="list-group-item list-group-item-action sidebar-link">
-                        <i class="fas fa-plus-circle"></i> Agregar Alumno
-                    </a>
-                </li>-->
-            </ul>
-        </li>
-
-        <!-- Alumnos -->
-        <li class="nav-item">
-            <a class="sidebar-link dropdown-toggle" data-bs-toggle="collapse" href="#studentsMenu" role="button"
-                aria-expanded="false" aria-controls="studentsMenu">
-                <i class="bi bi-person-badge-fill px-3"></i>
-                <span class="sidebar-link-text">Alumnos</span>
-            </a>
-            <ul id="studentsMenu" class="submenu collapse">
-                <li class="nav-item">
-                    <a href="<?php echo $_ENV['BASE_URL']; ?>/alumnos.php"
-                        class="list-group-item list-group-item-action sidebar-link">
-                        <i class="fas fa-list"></i> Lista de Alumnos
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="<?php echo $_ENV['BASE_URL']; ?>/alumnos/altas.php"
-                        class="list-group-item list-group-item-action sidebar-link">
-                        <i class="fas fa-plus-circle"></i> Agregar Alumno
-                    </a>
-                </li>
-                <?php if (PermissionHelper::canAccess(['manage_students_users'], $userPerms, $isAdmin)): ?>
-                    <li class="nav-item">
-                        <a href="<?php echo $_ENV['BASE_URL']; ?>/alumnos/usuarios.php"
-                            class="list-group-item list-group-item-action sidebar-link">
-                            <i class="fas fa-chart-bar"></i> Usuarios
-                        </a>
-                    </li>
+        <?php foreach ($menuSections as $sectionLabel => $items): ?>
+            <?php ob_start(); ?>
+            <?php foreach ($items as [$label, $icon, $target]): ?>
+                <?php if (is_string($target)): ?>
+                    <?php $isActive = $target === $activePage; ?>
+                    <?php if ($isActive) { $breadcrumb = [[$label, null]]; } ?>
+                    <li><a class="sidebar-link<?= $isActive ? ' active' : '' ?>" <?= $isActive ? 'aria-current="page"' : '' ?>
+                            href="<?= $menuUrl($target) ?>" title="<?= $label ?>"><i class="bi bi-<?= $icon ?>"></i><span class="sidebar-link-text"><?= $label ?></span></a></li>
+                    <?php continue; ?>
                 <?php endif; ?>
-            </ul>
-        </li>
-
-        <li class="nav-item">
-            <a class="sidebar-link dropdown-toggle" data-bs-toggle="collapse" href="#paymentsMenu" role="button"
-                aria-expanded="false" aria-controls="paymentsMenu">
-                <i class="bi bi-currency-dollar px-3"></i>
-                <span class="sidebar-link-text">Pagos</span>
-            </a>
-            <ul id="paymentsMenu" class="submenu collapse">
-                <?php if (PermissionHelper::canAccess(['add_payments'], $userPerms, $isAdmin)): ?>
-                    <li class="nav-item">
-                        <a href="<?php echo $_ENV['BASE_URL']; ?>/pagos/nuevo-pago.php"
-                            class="list-group-item list-group-item-action sidebar-link">
-                            <i class="fas fa-list"></i> Agregar pagos
-                        </a>
-                    </li>
-                <?php endif; ?>
-                <li class="nav-item">
-                    <a href="<?php echo $_ENV['BASE_URL']; ?>/pagos/pagos.php"
-                        class="list-group-item list-group-item-action sidebar-link">
-                        <i class="fas fa-plus-circle"></i> Lista de pagos
-                    </a>
+                <?php
+                $links = array_filter($target, static fn (array $link): bool => !isset($link[2]) || PermissionHelper::canAccess([$link[2]], $userPerms, $isAdmin));
+                if (!$links) {
+                    continue;
+                }
+                $isOpen = in_array($activePage, array_column($links, 1), true);
+                $submenuId = 'menu-' . $icon;
+                ?>
+                <li>
+                    <a class="sidebar-link dropdown-toggle<?= $isOpen ? ' current' : '' ?>" data-bs-toggle="collapse" href="#<?= $submenuId ?>"
+                        role="button" aria-expanded="<?= $isOpen ? 'true' : 'false' ?>" aria-controls="<?= $submenuId ?>" title="<?= $label ?>"><i class="bi bi-<?= $icon ?>"></i><span class="sidebar-link-text"><?= $label ?></span></a>
+                    <ul id="<?= $submenuId ?>" class="submenu collapse<?= $isOpen ? ' show' : '' ?>">
+                        <?php foreach ($links as $link): ?>
+                            <?php $isActive = $link[1] === $activePage; ?>
+                            <?php if ($isActive) { $breadcrumb = [[$label, null], [$link[0], $link[1]]]; } ?>
+                            <li><a class="sidebar-link<?= $isActive ? ' active' : '' ?>" <?= $isActive ? 'aria-current="page"' : '' ?> href="<?= $menuUrl($link[1]) ?>"><?= $link[0] ?></a></li>
+                        <?php endforeach; ?>
+                    </ul>
                 </li>
-            </ul>
-        </li>
-
-        <li class="nav-item">
-            <a class="sidebar-link dropdown-toggle" data-bs-toggle="collapse" href="#practicalHoursMenu" role="button"
-                aria-expanded="false" aria-controls="practicalHoursMenu">
-                <i class="bi bi-file-earmark-medical-fill px-3"></i>
-                <span class="sidebar-link-text">Horas Prácticas</span>
-            </a>
-            <ul id="practicalHoursMenu" class="submenu collapse">
-                <li class="nav-item">
-                    <a href="<?php echo $_ENV['BASE_URL']; ?>/practicas/calendario.php"
-                        class="list-group-item list-group-item-action sidebar-link">
-                        <i class="fas fa-list"></i> Calendario
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="<?php echo $_ENV['BASE_URL']; ?>/practicas/historial.php"
-                        class="list-group-item list-group-item-action sidebar-link">
-                        <i class="fas fa-plus-circle"></i> Historial
-                    </a>
-                </li>
-            </ul>
-        </li>
-
-        <?php if (PermissionHelper::canAccess(['manage_teachers'], $userPerms, $isAdmin)): ?>
-            <!-- Profesores -->
-            <li class="nav-item">
-                <a class="sidebar-link dropdown-toggle" data-bs-toggle="collapse" href="#teachersMenu" role="button"
-                    aria-expanded="false" aria-controls="teachersMenu">
-                    <i class="bi bi-person-workspace px-3"></i>
-                    <span class="sidebar-link-text">Profesores</span>
-                </a>
-                <ul id="teachersMenu" class="submenu collapse">
-                    <li class="nav-item">
-                        <a href="<?php echo $_ENV['BASE_URL']; ?>/profesores.php"
-                            class="list-group-item list-group-item-action sidebar-link">
-                            <i class="fas fa-list"></i> Lista de Profesores
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="<?php echo $_ENV['BASE_URL']; ?>/profesores/altas.php"
-                            class="list-group-item list-group-item-action sidebar-link">
-                            <i class="fas fa-plus-circle"></i> Agregar Profesor
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="<?php echo $_ENV['BASE_URL']; ?>/profesores/usuarios.php"
-                            class="list-group-item list-group-item-action sidebar-link">
-                            <i class="fas fa-plus-circle"></i> Usuarios
-                        </a>
-                    </li>
-                </ul>
-            </li>
-        <?php endif; ?>
-
-        <!-- Grupos -->
-        <li class="nav-item">
-            <a class="sidebar-link dropdown-toggle" data-bs-toggle="collapse" href="#groupsMenu" role="button"
-                aria-expanded="false" aria-controls="groupsMenu">
-                <i class="bi bi-person-badge-fill px-3"></i>
-                <span class="sidebar-link-text">Grupos</span>
-            </a>
-            <ul id="groupsMenu" class="submenu collapse">
-                <li class="nav-item">
-                    <a href="<?php echo $_ENV['BASE_URL']; ?>/grupos.php"
-                        class="list-group-item list-group-item-action sidebar-link">
-                        <i class="fas fa-list"></i> Lista de Grupos
-                    </a>
-                </li>
-                <?php if (PermissionHelper::canAccess(['manage_groups'], $userPerms, $isAdmin)): ?>
-                    <li class="nav-item">
-                        <a href="<?php echo $_ENV['BASE_URL']; ?>/grupos/altas.php"
-                            class="list-group-item list-group-item-action sidebar-link">
-                            <i class="fas fa-plus-circle"></i> Agregar Grupo
-                        </a>
-                    </li>
-                <?php endif; ?>
-                <li class="nav-item">
-                    <a href="<?php echo $_ENV['BASE_URL']; ?>/grupos/duplicados.php"
-                        class="list-group-item list-group-item-action sidebar-link">
-                        <i class="fas fa-list"></i> Duplicados
-                    </a>
-                </li>
-            </ul>
-        </li>
-
-        <?php if (PermissionHelper::canAccess(['manage_carrers'], $userPerms, $isAdmin)): ?>
-            <!-- Carreras -->
-            <li class="nav-item">
-                <a class="sidebar-link dropdown-toggle" data-bs-toggle="collapse" href="#carrersMenu" role="button"
-                    aria-expanded="false" aria-controls="carrersMenu">
-                    <i class="bi bi-mortarboard-fill px-3"></i>
-                    <span class="sidebar-link-text">Carreras</span>
-                </a>
-                <ul id="carrersMenu" class="submenu collapse">
-                    <li class="nav-item">
-                        <a href="<?php echo $_ENV['BASE_URL']; ?>/carreras.php"
-                            class="list-group-item list-group-item-action sidebar-link">
-                            <i class="fas fa-edit"></i> Lista de Carreras
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="<?php echo $_ENV['BASE_URL']; ?>/carreras/altas.php"
-                            class="list-group-item list-group-item-action sidebar-link">
-                            <i class="fas fa-file-alt"></i> Agregar Carrera
-                        </a>
-                    </li>
-                </ul>
-            </li>
-        <?php endif; ?>
-
-        <?php if (PermissionHelper::canAccess(['manage_subjects'], $userPerms, $isAdmin)): ?>
-            <!-- Materias -->
-            <li class="nav-item">
-                <a class="sidebar-link dropdown-toggle" data-bs-toggle="collapse" href="#subjectsMenu" role="button"
-                    aria-expanded="false" aria-controls="subjectsMenu">
-                    <i class="bi bi-book-half px-3"></i>
-                    <span class="sidebar-link-text">Materias</span>
-                </a>
-                <ul id="subjectsMenu" class="submenu collapse">
-                    <li class="nav-item">
-                        <a href="<?php echo $_ENV['BASE_URL']; ?>/materias.php"
-                            class="list-group-item list-group-item-action sidebar-link">
-                            <i class="fas fa-edit"></i> Lista de Materias
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="<?php echo $_ENV['BASE_URL']; ?>/materias/altas.php"
-                            class="list-group-item list-group-item-action sidebar-link">
-                            <i class="fas fa-file-alt"></i> Agregar Materia
-                        </a>
-                    </li>
-                </ul>
-            </li>
-        <?php endif; ?>
-
-        <!-- Otras opciones 
-        <li class="nav-item">
-            <a href="#" class="sidebar-link">
-                <i class="fas fa-calendar-alt"></i>
-                <span class="sidebar-link-text">Calendario</span>
-            </a>
-        </li>-->
-        <li class="nav-item">
-            <a href="#" class="sidebar-link" id="endSession">
-                <i class="fas fa-cog"></i>
-                <span class="sidebar-link-text">Cerrar Sesión</span>
-            </a>
-        </li>
+            <?php endforeach; ?>
+            <?php $sectionHtml = trim((string) ob_get_clean()); ?>
+            <?php if ($sectionLabel !== '' && $sectionHtml !== ''): ?>
+                <li class="nav-label"><?= $sectionLabel ?></li>
+            <?php endif; ?>
+            <?= $sectionHtml ?>
+        <?php endforeach; ?>
     </ul>
-</div>
-
-<!-- Header -->
-<header id="header">
-    <button class="toggle-btn" id="sidebarCollapse">
-        <i class="bi bi-list"></i>
-    </button>
-
-    <div class="user-info">
-        <div class=""><img src="<?php echo htmlspecialchars(trim($userPhoto)); ?>" alt="Logo" width="30" height="30"
-                class="d-inline-block align-text-mid"></div>
-        <span><?php echo $userName ?></span>
+    <div class="sidebar-user">
+        <img src="<?= $e(trim((string) $userPhoto)) ?>" alt="">
+        <div class="who"><span><?= $e($userName) ?></span><small><?= $e($roleName) ?></small></div>
+        <a href="#" class="toggle-btn" id="endSession" title="Cerrar sesión" aria-label="Cerrar sesión"><i class="bi bi-box-arrow-right"></i></a>
     </div>
-</header>
-
-<!--<nav class="navbar bg-body-tertiary">
-        <div class="container-fluid">
-          <a class="navbar-brand" href="#">
-            <img src="/assets/img/escudo.png" alt="Logo" width="50" height="50" class="d-inline-block align-text-mid">
-            ESMEFIS Centro Universitario
-          </a>
-        </div>
+</nav>
+<header id="header">
+    <button type="button" class="toggle-btn" id="sidebarCollapse" aria-label="Mostrar u ocultar el menú" aria-controls="sidebar"><i class="bi bi-layout-sidebar"></i></button>
+    <?php if (isset($childPages[$currentPage])) { $breadcrumb[] = [$childPages[$currentPage][1], null]; } ?>
+    <nav aria-label="Ruta">
+        <ol class="breadcrumb">
+            <?php foreach ($breadcrumb as $i => [$label, $path]): ?>
+                <?php $isLast = $i === array_key_last($breadcrumb); ?>
+                <li class="breadcrumb-item<?= $isLast ? ' active' : '' ?>" <?= $isLast ? 'aria-current="page"' : '' ?>><?= $path && !$isLast ? '<a href="' . $menuUrl($path) . '">' . $label . '</a>' : $label ?></li>
+            <?php endforeach; ?>
+        </ol>
     </nav>
-
-    <nav class="sidebar" id="nav">
-
-        <div class="d-flex flex-column flex-shrink-0 p-3 bg-light" style="width: 280px; min-height: calc(100vh);">
-            <ul class="nav nav-pills flex-column mb-auto">
-            <li class="nav-item py-1">
-                <a href="<>/dashboard.php" class="btn btn-light d-flex align-items-center justify-content-start"><i class=""></i>Inicio</a>
-            </li>
-            <li class="py-1">                 
-                <button class="btn w-100 d-flex align-items-center justify-content-start" type="button" data-bs-toggle="collapse" data-bs-target="#collapsePayments" aria-expanded="false" aria-controls="collapseStudents">
-                <i class=""></i>Pagos
-                </button>                
-                <div class="collapse" id="collapsePayments">
-                    <div class="card card-body">
-                        <div class="list-group">                            
-                            <a href="">Agregar</a>
-                            <a href="">Lista</a>
-                        </div>                       
-                    </div>
-                </div>                                                    
-            </li>
-            <li class="py-1">                 
-                <button class="btn w-100 d-flex align-items-center justify-content-start" type="button" data-bs-toggle="collapse" data-bs-target="#collapseStudents" aria-expanded="false" aria-controls="collapseStudents">
-                <i class="bi bi-person-badge-fill px-3"></i>Alumnos
-                </button>                
-                                                          
-            </li>
-            <li class="py-1">                 
-                <button class="btn w-100 d-flex align-items-center justify-content-start" type="button" data-bs-toggle="collapse" data-bs-target="#collapseClinicalHours" aria-expanded="false" aria-controls="collapseClinicalHours">
-                <i class=""></i>Horas practicas
-                </button>                
-                                                                
-            </li>
-            <li class="py-1">
-                <button class="btn btn-light w-100 d-flex align-items-center justify-content-start" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTeachers" aria-expanded="false" aria-controls="collapseTeachers">
-                <i class=""></i>Profesores
-                </button>                
-                
-            </li>
-            <li class="py-1">
-                <button class="btn btn-light w-100 d-flex align-items-center justify-content-start" type="button" data-bs-toggle="collapse" data-bs-target="#collapseGroups" aria-expanded="false" aria-controls="collapseGroups">
-                <i class=""></i>Grupos
-                </button>                
-                
-            </li>
-            <li class="py-1">                    
-                <button class="btn btn-light w-100 d-flex align-items-center justify-content-start" type="button" data-bs-toggle="collapse" data-bs-target="#collapseCarreers" aria-expanded="false" aria-controls="collapseCarreers">
-                <i class=""></i>Carreras
-                </button>                
-                
-            </li>
-            <li class="py-1">
-                <button class="btn btn-light w-100 d-flex align-items-center justify-content-start" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSubjects" aria-expanded="false" aria-controls="collapseSubjects">
-                <i class=""></i>Materias
-                </button>                
-                
-            </li>
-            <li class="py-1">
-                <button class="btn btn-light w-100 d-flex align-items-center justify-content-start" type="button" data-bs-toggle="collapse" data-bs-target="#collapseUsers" aria-expanded="false" aria-controls="collapseUsers">
-                <i class="bi bi-person-lines-fill px-3"></i>Usuarios
-                </button>                
-                <div class="collapse" id="collapseUsers">
-                    <div class="card card-body">
-                        <div class="list-group">                            
-                            <a href="#" class="list-group-item list-group-item-action">Agregar</a>
-                            <a href="#" class="list-group-item list-group-item-action">Lista</a>
-                        </div>                          
-                    </div>
-                </div>  
-
-            </li>
-            </ul>
-            <hr>
-            <div class="dropdown">
-            <a href="#" class="d-flex align-items-center link-dark text-decoration-none dropdown-toggle" id="dropdownUser2" data-bs-toggle="dropdown" aria-expanded="false">
-                <img src=" alt="" width="32" height="32" class="rounded-circle me-2">
-                <strong></strong>
-            </a>
-            <ul class="dropdown-menu text-small shadow" aria-labelledby="dropdownUser2">
-                <li><a class="dropdown-item" id="endSession" href="#">Cerrar Sesión</a></li>
-            </ul>
-            </div>
-        </div>
-    </nav>-->
+</header>
+<div class="sidebar-backdrop"></div>
+<?php
+$mainMenu = ob_get_clean();

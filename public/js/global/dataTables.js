@@ -2,11 +2,6 @@ import { errorAlert } from "./alerts.js";
 
 export function initializeDataTable(element, url, data, columns) {
   $(element).DataTable({
-    language: {
-      url: "https://cdn.datatables.net/plug-ins/1.13.4/i18n/es-ES.json",
-      emptyTable: "No hay registros disponibles.",
-      zeroRecords: "No se encontraron resultados.",
-    },
     ordering: false,
     paging: true,
     processing: true,

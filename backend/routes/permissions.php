@@ -11,6 +11,10 @@ return [
     // Sesión
     '/auth/microsoft/reauth' => [],
 
+    // Inicio
+    '/dashboard/getSummary' => ['view_calendar'],
+    '/dashboard/getEvents' => ['view_calendar'],
+
     // Admisiones
     '/admission/getAllNewAdmissions' => ['view_students', 'approve_admissions'],
     '/admission/approveAdmission' => ['approve_admissions'],

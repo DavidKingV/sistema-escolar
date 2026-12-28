@@ -43,13 +43,13 @@ function ClearInputsEditEstudents() {
 function ClearStudensAddUser() {
   $("#addStudentsUsers")[0].reset();
   $("#addStudentsUsers").validate().resetForm();
-  (".userError", ".userSuccess").html("");
+  $(".userError, .userSuccess").text("");
 }
 
 function ClearStudensEditUser() {
   $("#editStudentsUsers")[0].reset();
   $("#editStudentsUsers").validate().resetForm();
-  $(".userError", ".userSuccess").html("");
+  $(".userError, .userSuccess").text("");
 }
 
 function AverageGrade() {
@@ -96,9 +96,7 @@ function HideTab(tab) {
 }
 
 function RenderAlertMessage(message, type, container) {
-  let alert = `<div class="alert alert-${type} alert-dismissible fade show" role="alert">
-                    <strong>${message}</strong>                    
-                </div>`;
+  let alert = `<div class="alert alert-${type}" role="alert">${message}</div>`;
   $(container).html(alert);
 }
 

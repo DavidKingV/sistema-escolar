@@ -56,6 +56,33 @@ const escapeHtml = (str) => {
     .replaceAll("'", "&#039;");
 };
 
+// Columnas compartidas por las dos tablas de historial de pagos.
+const PAYMENT_METHODS = { 1: "Efectivo", 3: "Transferencia bancaria", 4: "Tarjeta de crédito", 28: "Tarjeta de débito" };
+const PAYMENT_STATUS = { confirmed: ["Confirmado", "success"], pending: ["Pendiente", "warning"], cancelled: ["Cancelado", "danger"] };
+const PAYMENT_COLUMNS = {
+  concept: {
+    data: null,
+    render: (row) => {
+      const detail = [
+        row.concept_subject && `Materia: ${row.concept_subject}`,
+        row.concept_subject_child && `Submateria: ${row.concept_subject_child}`,
+        row.concept_carreer,
+      ].filter(Boolean).join(", ");
+      return `<span class="id">${escapeHtml([row.concept, row.concept_month].filter(Boolean).join(" "))}</span>${detail ? `<span class="sub">${escapeHtml(detail)}</span>` : ""}`;
+    },
+  },
+  amount: { data: "amount", className: "text-end", render: $.fn.dataTable.render.number(",", ".", 2, "$") },
+  date: { data: "payment_date", render: (d) => escapeHtml(d ?? "") },
+  method: { data: "payment_method", render: (d) => PAYMENT_METHODS[Number(d)] || "Desconocido" },
+  status: {
+    data: "status",
+    render: (d) => {
+      const [label, color] = PAYMENT_STATUS[d] ?? ["Desconocido", "secondary"];
+      return `<span class="badge text-bg-${color}">${label}</span>`;
+    },
+  },
+};
+
 const sanitize = (v) => (typeof v === "string" ? v.replace(/[<>]/g, "") : v);
 
 const isValidId = (id) => /^\d+$/.test(String(id));
@@ -186,6 +213,9 @@ const AddPayment = async (serializedForm) => {
       $("#careerName").prop("readonly", true).val("");
       $("#paymentMonth").prop("disabled", true);
       hideLoadedContent();
+      toggleInputOnCheckboxChange($("#todayDate"), $("#paymentDate"));
+      toggleInputOnCheckboxChange($("#paymentExtraCkeck"), $("#paymentExtra"));
+      CalculateTotal();
 
       const dataObj = Object.fromEntries(new URLSearchParams(serializedForm));
 
@@ -312,83 +342,16 @@ const VerifyMonthlyPayment = async (studentId) => {
       `${BASE_URL}/payment/getPaymentHistory`,
       { studentId: studentId },
       [
+        PAYMENT_COLUMNS.concept,
+        { ...PAYMENT_COLUMNS.date, className: "d-none d-sm-table-cell" },
+        { ...PAYMENT_COLUMNS.method, className: "d-none d-md-table-cell" },
+        PAYMENT_COLUMNS.status,
+        PAYMENT_COLUMNS.amount,
         {
           data: null,
-          className: "text-center",
-          render: (row) => {
-            let concept = row.concept;
-
-            if (row.concept_subject) {
-              concept += ` - Materia: ${row.concept_subject}`;
-            }
-
-            if (row.concept_subject_child) {
-              concept += ` | Submateria: ${row.concept_subject_child}`;
-            }
-
-            if (row.concept_carreer) {
-              concept += ` | ${row.concept_carreer}`;
-            }
-
-            if (row.concept_month) {
-              concept += ` ${row.concept_month}`;
-            }
-
-            return escapeHtml(concept);
-          },
-        },
-        {
-          data: "amount",
-          className: "text-center",
-          render: (d) =>
-            $.fn.dataTable.render.number(",", ".", 2, "$").display(d),
-        },
-        {
-          data: "payment_date",
-          className: "text-center",
-          render: (d) => escapeHtml(d),
-        },
-        {
-          data: "payment_method",
-          className: "text-center",
-          render: (d) => {
-            const methods = {
-              1: "Efectivo",
-              3: "Transferencia bancaria",
-              4: "Tarjeta de crédito",
-              28: "Tarjeta de débito",
-            };
-
-            return escapeHtml(methods[String(d)] || "Desconocido");
-          },
-        },
-        {
-          data: "status",
-          className: "text-center",
-          render: function (data, type, row) {
-            const statuses = {
-              confirmed: { label: "Confirmado", badge: "text-bg-success" },
-              pending: { label: "Pendiente", badge: "text-bg-primary" },
-              cancelled: { label: "Cancelado", badge: "text-bg-warning" },
-            };
-
-            const status = statuses[String(data)];
-
-            if (status)
-              return `<span class="badge ${status.badge}" data-status="${data}">${status.label}</span>`;
-            else
-              return `<span class="badge text-bg-secondary" data-status="${data}">Desconocido</span>`;
-          },
-        },
-        {
-          data: null,
-          className: "text-center",
-          orderable: false,
-          render: (_, __, row) => {
-            const pid = escapeHtml(String(row.id ?? ""));
-            const sid = escapeHtml(String(row.id_student ?? ""));
-            return `<button class="btn btn-sm btn-primary sendPayment" data-id="${pid}" data-student="${sid}">Enviar</button>`;
-          },
+          className: "text-end",
+          render: (_, __, row) =>
+            `<button type="button" class="btn btn-secondary btn-sm sendPayment" data-id="${escapeHtml(row.id ?? "")}" data-student="${escapeHtml(row.id_student ?? "")}">Enviar</button>`,
         },
       ],
     );
@@ -431,137 +394,31 @@ const VerifyPaymentsForStudent = async (paymentId, studentId, action) => {
         `${BASE_URL}/payment/getPaymentHistory`,
         { studentId: studentId },
         [
-          {
-            data: null,
-            className: "text-center",
-            render: (row) => {
-              let concept = row.concept;
-
-              if (row.concept_subject) {
-                concept += ` - Materia: ${row.concept_subject}`;
-              }
-
-              if (row.concept_subject_child) {
-                concept += ` | Submateria: ${row.concept_subject_child}`;
-              }
-
-              if (row.concept_carreer) {
-                concept += ` | ${row.concept_carreer}`;
-              }
-
-              if (row.concept_month) {
-                concept += ` ${row.concept_month}`;
-              }
-
-              return escapeHtml(concept);
-            },
-          },
-          {
-            data: "amount",
-            className: "text-center",
-            render: (d) =>
-              $.fn.dataTable.render.number(",", ".", 2, "$").display(d),
-          },
-          {
-            data: "payment_date",
-            className: "text-center",
-            render: (d) => escapeHtml(d),
-          },
-          {
-            data: "payment_method",
-            className: "text-center",
-            render: (d) => {
-              const methods = {
-                1: "Efectivo",
-                3: "Transferencia bancaria",
-                4: "Tarjeta de crédito",
-                28: "Tarjeta de débito",
-              };
-
-              return escapeHtml(methods[String(d)] || "Desconocido");
-            },
-          },
+          PAYMENT_COLUMNS.concept,
+          PAYMENT_COLUMNS.amount,
+          PAYMENT_COLUMNS.date,
+          PAYMENT_COLUMNS.method,
           {
             data: "invoice",
-            className: "text-center",
-            render: (d, _, row) => {
-              const invoiceStatus = {
-                0: "Sin valor fiscal",
-                1: "Cambio por factura",
-              };
-
-              const status = Number(d);
-
-              // Texto seguro
-              const label = escapeHtml(invoiceStatus[status] || "Desconocido");
-
-              // Si es 0, agregar botón
-              if (status === 0) {
-                return `
-                <div class="d-flex flex-column align-items-center gap-1">
-                  <span>${label}</span>
-                  <button 
-                    class="btn btn-sm btn-success generateInvoice"
-                    data-id="${escapeHtml(String(row.id ?? ""))}">
-                    Generar
-                  </button>
-                </div>
-              `;
-              }
-              return label;
-            },
+            render: (d) => ({ 0: "Sin valor fiscal", 1: "Cambio por factura" })[Number(d)] || "Desconocido",
           },
-          {
-            data: "status",
-            className: "text-center",
-            render: function (data, type, row) {
-              const statuses = {
-                confirmed: { label: "Confirmado", badge: "text-bg-success" },
-                pending: { label: "Pendiente", badge: "text-bg-primary" },
-                cancelled: { label: "Cancelado", badge: "text-bg-warning" },
-              };
-
-              const status = statuses[String(data)];
-
-              if (status)
-                return `<span class="badge ${status.badge}" data-status="${data}">${status.label}</span>`;
-              else
-                return `<span class="badge text-bg-secondary" data-status="${data}">Desconocido</span>`;
-            },
-          },
+          PAYMENT_COLUMNS.status,
           {
             data: null,
-            className: "text-center",
-            orderable: false,
+            className: "text-end",
             render: (_, __, row) => {
-              const pid = escapeHtml(String(row.id ?? ""));
-              const sid = escapeHtml(String(row.id_student ?? ""));
-              const date = escapeHtml(String(row.payment_date ?? ""));
-
+              const pid = escapeHtml(row.id ?? "");
+              const sid = escapeHtml(row.id_student ?? "");
               return `
               <div class="dropdown">
-                  <button class="btn btn-secondary btn-circle dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                      <i class="bi bi-list"></i>
-                  </button>
-                  <ul class="dropdown-menu dropdown-menu-end">
-                      <li>
-                        <a class="dropdown-item editStudentPayment" href="#" data-id="${pid}" data-student-id="${sid}" data-payment-date="${date}" data-bs-toggle="modal" data-bs-target="#studentPaymentEditModal">
-                          <i class="bi bi-pencil-square"></i> Editar
-                        </a>
-                      </li>
-                      <li>
-                        <a class="dropdown-item deleteStudentPayment" href="#" data-id="${pid}">
-                          <i class="bi bi-trash-fill"></i> Eliminar
-                        </a>
-                      </li>
-                      <li>
-                        <a class="dropdown-item sendPayment" href="#" data-id="${pid}" data-student="${sid}">
-                          <i class="bi bi-envelope"></i> Enviar
-                        </a>
-                      </li>
-                  </ul>
-              </div>
-            `;
+                <button class="btn btn-circle" type="button" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false" aria-label="Acciones"><i class="bi bi-three-dots-vertical"></i></button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                  <li><button type="button" class="dropdown-item sendPayment" data-id="${pid}" data-student="${sid}"><i class="bi bi-envelope"></i> Enviar</button></li>
+                  <li><button type="button" class="dropdown-item editStudentPayment" data-id="${pid}" data-student-id="${sid}" data-payment-date="${escapeHtml(row.payment_date ?? "")}" data-bs-toggle="modal" data-bs-target="#studentPaymentEditModal"><i class="bi bi-pencil"></i> Editar</button></li>
+                  <li><hr class="dropdown-divider"></li>
+                  <li><button type="button" class="dropdown-item danger deleteStudentPayment" data-id="${pid}"><i class="bi bi-trash"></i> Eliminar</button></li>
+                </ul>
+              </div>`;
             },
           },
         ],
@@ -683,6 +540,21 @@ const CalculateTotal = () => {
       : 0;
   const total = price + extra;
   $("#paymentTotal").val(total.toFixed(2));
+  renderSummary(price, extra, total);
+};
+
+// Resumen de la página de registro; en el modal de edición no existe.
+const renderSummary = (price, extra, total) => {
+  const money = (value) => value.toLocaleString("es-MX", { style: "currency", currency: "MXN" });
+  const concept = $("#paymentConcept").val();
+  const month = $("#paymentMonth").val();
+  const text = concept && concept !== "0" ? `${concept} ${month && month !== "0" ? month : ""}` : "Sin seleccionar";
+  $("#paymentSummary").html(
+    `<dt>Concepto</dt><dd>${escapeHtml(text)}</dd>
+     <dt>Monto</dt><dd>${money(price)}</dd>
+     <dt>Recargo</dt><dd>${money(extra)}</dd>
+     <dt class="total">Total</dt><dd class="total">${money(total)}</dd>`,
+  );
 };
 
 const toggleInput = (selector, disabled, value = null) => {
@@ -767,7 +639,7 @@ const handlePaymentDayAction = async (actionType) => {
 
       $("#paymentConcept").val(payload.data.paymentConcept);
       $("#paymentPrice").val(payload.data.paymentAmount);
-      $("#paymentTotal").val(payload.data.paymentAmount);
+      CalculateTotal();
 
       const hasValidPaymentData =
         Number(payload.data.paymentDay) > 0 &&
@@ -1056,15 +928,7 @@ $(document).ready(function () {
   toggleInputOnCheckboxChange($("#todayDate"), $("#paymentDate"));
   toggleInputOnCheckboxChange($("#paymentExtraCkeck"), $("#paymentExtra"));
   $("#paymentTotal").val("0.00");
-
-  // Datepicker
-  $("#paymentDate").datepicker({
-    dateFormat: "yy-mm-dd",
-    changeMonth: true,
-    changeYear: true,
-    showButtonPanel: true,
-    language: "es",
-  });
+  if ($("#paymentSummary").length) CalculateTotal();
 
   // Eventos
   $("#paymentHistoryTable").on("click", ".sendPayment", async function () {
@@ -1083,7 +947,7 @@ $(document).ready(function () {
     },
   );
 
-  $("#paymentMethod, #paymentExtra, #paymentPrice, #paymentExtraCkeck").on(
+  $("#paymentConcept, #paymentMonth, #paymentMethod, #paymentExtra, #paymentPrice, #paymentExtraCkeck").on(
     "input change blur",
     CalculateTotal,
   );
@@ -1120,9 +984,7 @@ $(document).ready(function () {
     const studentId = $(this).data("id");
     const studentName = $(this).data("name");
 
-    $("#studentPaymentsModalLabel").html(
-      `Historial de pagos del alumno: <strong>${studentName}</strong>`,
-    );
+    $("#studentPaymentsModalLabel").text(`Pagos de ${studentName}`);
 
     $("#studentPaymentsModal").data("student-name", studentName);
     $("#studentPaymentsModal").modal("show");
@@ -1149,9 +1011,7 @@ $(document).ready(function () {
 
       destroyHistoryTable = false;
 
-      $("#studentPaymentEditModalLabel").html(
-        `Editar pago de <strong>${studentName}</strong> del día <strong>${formattedDate}</strong>`,
-      );
+      $("#studentPaymentEditModalLabel").text(`Editar pago de ${studentName}, ${formattedDate}`);
       $("#studentPaymentEditModal").modal("show");
 
       await VerifyPaymentsForStudent(paymentId, studentId, "edit");
@@ -1381,7 +1241,7 @@ const resetPaymentDaysForm = () => {
 const formatFullDate = (dateString) => {
   if (!dateString) return "Fecha inválida";
 
-  const date = new Date(dateString);
+  const date = new Date(`${dateString.slice(0, 10)}T00:00`); // sin esto, UTC la muestra un día antes
 
   let formatted = new Intl.DateTimeFormat("es-MX", {
     weekday: "long",

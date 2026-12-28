@@ -16,7 +16,7 @@ export function loadingAlert() {
 
 export function loadingSpinner(show, element) {
     if (show) {
-        $(element).append('<div class="d-flex justify-content-center py-5"><div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status"><span class="visually-hidden">Loading...</span></div></div>');
+        $(element).append('<div class="d-flex justify-content-center py-5"><div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status"><span class="visually-hidden">Cargando...</span></div></div>');
     } else {
         $(element).empty();
     }
@@ -97,8 +97,6 @@ export function confirmAlert(message, confirmButtonText, cancelButtonText, confi
         text: message,
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonColor: '#3085d6',
-        cancelButtonColor: '#d33',
         confirmButtonText: confirmButtonText,
         cancelButtonText: cancelButtonText,
     }).then((result) => {
@@ -114,8 +112,6 @@ export function confirmCloseSession(message, confirmButtonText, cancelButtonText
         text: message,
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonColor: '#3085d6',
-        cancelButtonColor: '#d33',
         confirmButtonText: confirmButtonText,
         cancelButtonText: cancelButtonText,
     }).then((result) => {
@@ -143,9 +139,9 @@ export function selectAlert(title, text, inputOptions, confirmText, confirmCallb
 
 export function warningAlert(message) {
     Swal.fire({
-        title: "Warning!",
+        title: "Atención",
         text: message,
         icon: "warning",
-        confirmButtonText: "Ok",
+        confirmButtonText: "Aceptar",
     });
 }
