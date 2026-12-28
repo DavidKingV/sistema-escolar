@@ -1,3 +1,10 @@
+# El navegador pregunta siempre si el .js cambió (304 si no), para no mezclar páginas nuevas con scripts viejos
+<IfModule mod_headers.c>
+    <FilesMatch "\.js$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
+</IfModule>
+
 RewriteEngine On
 
 RewriteCond %{REQUEST_FILENAME} !-f
